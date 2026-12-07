@@ -25,8 +25,15 @@ jobs:
           distribution: temurin
           java-version: '21'
           cache: maven
-      # verify = formatação (Spotless) + testes unitários e de integração (Testcontainers) + JaCoCo ≥ 80%
+      # verify = formatação (Spotless) + testes unitários, de contrato (Pact) e de integração
+      # (Testcontainers) + JaCoCo ≥ 80%
       - run: mvn -B verify
+      # Os testes de consumidor regravam pacts/<consumidor>-<provedor>.json: o que está versionado
+      # (e foi verificado pelos provedores) tem de ser o que os testes geram (ADR-0019).
+      - name: Pacts de mensagem versionados iguais aos gerados
+        run: |
+          git status --porcelain -- pacts/ ':!pacts/frontend-*' | tee pacts.txt
+          if [ -s pacts.txt ]; then git diff -- pacts/; echo "Rode mvn verify e versione os pacts."; exit 1; fi
       - name: Resumo de cobertura
         if: always()
         run: |
@@ -55,7 +62,9 @@ jobs:
         with:
           fetch-depth: 0
       - name: Testes dos scripts de qualidade
-        run: python3 -m unittest discover -s scripts/qualidade -v
+        run: |
+          python3 -m unittest discover -s scripts/qualidade -v
+          python3 -m unittest discover -s scripts/contratos -v
       # A mesma regra do hook do Claude Code, sobre o PR inteiro.
       - name: Código de produção do PR vem com teste
         if: github.event_name == 'pull_request'
@@ -97,6 +106,12 @@ jobs:
       - run: npm run format:check
       - run: npm run typecheck
       - run: npm run test:coverage
+      # O frontend é o consumidor: grava pacts/frontend-<serviço>.json, que cada serviço verifica.
+      - name: Pacts do frontend (consumidor) iguais aos versionados
+        run: |
+          npm run test:pact
+          git status --porcelain -- '../pacts/frontend-*' | tee pacts.txt
+          if [ -s pacts.txt ]; then git diff -- ../pacts/; echo "Rode npm run test:pact e versione os pacts."; exit 1; fi
       - name: Resumo de cobertura
         if: always()
         run: |
@@ -467,6 +482,11 @@ jobs:
             sleep 1
           done
           python3 -c 'import json; m=json.load(open("me.json")); assert {t["id"]: t["nivelIsolamento"] for t in m["tenants"]}["globex"] == "BRIDGE", m'
+      # Depois dos fluxos acima, os serviços já registraram os schemas das imagens nos tópicos.
+      - name: Schemas do repositório compatíveis com o registry do Pulsar
+        run: |
+          set -o pipefail
+          python3 scripts/contratos/registry.py --resumo | tee -a "$GITHUB_STEP_SUMMARY"
       - name: Observabilidade (alertas testados, métricas, Prometheus, Grafana e trace entre serviços)
         run: |
           # Regras de alerta: sintaxe e testes unitários (promtool).

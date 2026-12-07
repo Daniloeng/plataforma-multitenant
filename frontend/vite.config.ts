@@ -1,4 +1,4 @@
-import { defineConfig } from 'vitest/config';
+import { configDefaults, defineConfig } from 'vitest/config';
 import react from '@vitejs/plugin-react';
 import { fileURLToPath } from 'node:url';
 
@@ -30,6 +30,8 @@ export default defineConfig({
     environment: 'jsdom',
     globals: true,
     setupFiles: ['./src/test/setup.ts'],
+    // Os testes de contrato (Pact) rodam à parte, em Node: npm run test:pact.
+    exclude: [...configDefaults.exclude, 'src/contratos/*.pact.test.ts'],
     css: false,
     coverage: {
       provider: 'v8',

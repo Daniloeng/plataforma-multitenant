@@ -64,6 +64,10 @@ class ClassificacaoTest(unittest.TestCase):
     def test_contrato_vem_do_modulo_ou_do_nome(self):
         self.assertEqual("contrato", q.classificar_java("libs/contracts/src/test/java/A.java", ""))
         self.assertEqual("contrato", q.classificar_java("services/s/src/test/java/ContratoXTest.java", ""))
+        self.assertEqual("contrato", q.classificar_java("services/s/src/test/java/FrontendPactTest.java", "MockMvc"))
+        self.assertEqual("contrato", q.classificar_ts("render(", "frontend/src/contratos/a.pact.test.ts"))
+        self.assertEqual("contrato", q.classificar_ts("", "frontend/src/contratos/mocksSeguemOsPacts.test.ts"))
+        self.assertEqual("unitario", q.classificar_ts("", "frontend/src/contratos/conferePact.test.ts"))
 
     def test_testcontainers_e_integracao_mesmo_com_spring(self):
         fonte = "@Testcontainers @SpringBootTest class AIT {}"
@@ -76,6 +80,8 @@ class ClassificacaoTest(unittest.TestCase):
     def test_conta_anotacoes_de_teste_java(self):
         fonte = "@Test void a(){}\n@ParameterizedTest void b(){}\n@TestFactory c(){}\n@Tested"
         self.assertEqual(3, q.contar_java(fonte))
+        # A verificação de um pact é um @TestTemplate (uma execução por interação).
+        self.assertEqual(1, q.contar_java("@TestTemplate\n@ExtendWith(X.class)\nvoid verifica(C c) {}"))
 
     def test_conta_it_test_e_each_no_frontend(self):
         fonte = (
@@ -146,11 +152,12 @@ class ValidacaoTest(unittest.TestCase):
             "// fazAlgo é chamado\nvoid fazAlgoMaior() {}\nvoid ajudante() {}\n"
             "@Test void fazOutro () {}\n"
             "@ParameterizedTest\n@ValueSource(strings = {\"a\"})\nvoid comParametro(String s) {}\n"
-            "@TestFactory\nStream<DynamicTest> fabrica() {}"
+            "@TestFactory\nStream<DynamicTest> fabrica() {}\n"
+            "@TestTemplate\n@ExtendWith(Provider.class)\nvoid verificaInteracao(Context c) {}"
         )
         self.assertFalse(q.referencia_existe("A.java", java, "fazAlgo"))
         self.assertFalse(q.referencia_existe("A.java", java, "ajudante"))
-        for metodo in ("fazOutro", "comParametro", "fabrica"):
+        for metodo in ("fazOutro", "comParametro", "fabrica", "verificaInteracao"):
             self.assertTrue(q.referencia_existe("A.java", java, metodo), metodo)
 
     def test_referencia_do_ci_e_o_nome_inteiro_do_passo(self):

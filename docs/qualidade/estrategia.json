@@ -133,7 +133,7 @@
       "causa": "Campo novo sem default num evento Avro, campo removido de uma API ou o frontend esperando um formato que o serviço não devolve mais.",
       "probabilidade": 2,
       "impacto": 3,
-      "mitigacao": "Compatibilidade BACKWARD/FULL dos schemas contra a linha de base, catálogo de eventos validado e regras do OpenAPI testadas.",
+      "mitigacao": "Pacts guiados pelo consumidor (frontend → APIs e consumidores de eventos Pulsar) verificados nos provedores a cada build; compatibilidade FULL dos schemas contra a linha de base e contra o registry do Pulsar; catálogo de eventos e regras do OpenAPI testados.",
       "niveis": [
         "contrato"
       ],
@@ -141,10 +141,22 @@
         "libs/contracts/src/test/java/br/dev/plataforma/contracts/BaselineCompatibilityTest.java",
         "libs/contracts/src/test/java/br/dev/plataforma/contracts/SchemaCompatibilityTest.java",
         "libs/contracts/src/test/java/br/dev/plataforma/contracts/OpenApiContractsTest.java",
-        "libs/contracts/src/test/java/br/dev/plataforma/contracts/EventCatalogTest.java"
+        "libs/contracts/src/test/java/br/dev/plataforma/contracts/EventCatalogTest.java",
+        "services/pedidos-service/src/test/java/br/dev/plataforma/pedidos/FrontendPactTest.java#verificaInteracao",
+        "services/catalogo-service/src/test/java/br/dev/plataforma/catalogo/FrontendPactTest.java#verificaInteracao",
+        "services/pagamentos-service/src/test/java/br/dev/plataforma/pagamentos/FrontendPactTest.java#verificaInteracao",
+        "services/tenant-service/src/test/java/br/dev/plataforma/tenants/FrontendPactTest.java#verificaInteracao",
+        "services/pedidos-service/src/test/java/br/dev/plataforma/pedidos/PagamentoEventosPactTest.java#recusadoCancelaOPedidoComOMotivo",
+        "services/pagamentos-service/src/test/java/br/dev/plataforma/pagamentos/EventosPublicadosPactTest.java#verificaMensagem",
+        "services/pagamentos-service/src/test/java/br/dev/plataforma/pagamentos/PedidoEventosPactTest.java#pedidoCriadoCobraOTotal",
+        "services/pedidos-service/src/test/java/br/dev/plataforma/pedidos/EventosPublicadosPactTest.java#verificaMensagem",
+        "services/pedidos-service/src/test/java/br/dev/plataforma/pedidos/CatalogoEventosPactTest.java#precoAlteradoGuardaOPrecoEmCentavos",
+        "services/catalogo-service/src/test/java/br/dev/plataforma/catalogo/EventosPublicadosPactTest.java#verificaMensagem",
+        ".github/workflows/ci.yml#Pacts de mensagem versionados iguais aos gerados",
+        ".github/workflows/ci.yml#Schemas do repositório compatíveis com o registry do Pulsar"
       ],
-      "lacuna": "Os testes conferem o contrato publicado, não o que cada consumidor realmente usa; falta teste de contrato guiado pelo consumidor (Pact).",
-      "dia": 14
+      "lacuna": "Os eventos de tenant ainda não têm pact de pedidos, pagamentos e gateway (só do catálogo), e o gateway não verifica um pact do frontend: as rotas e o /api/v1/me são conferidos só pelos testes do próprio gateway.",
+      "dia": 15
     },
     {
       "id": "R07",
@@ -330,16 +342,16 @@
       "causa": "Os mocks do MSW evoluem à mão e podem responder um formato que a API não tem mais.",
       "probabilidade": 2,
       "impacto": 1,
-      "mitigacao": "Mocks testados pelos mesmos testes das telas.",
+      "mitigacao": "Os mocks do MSW repetem cada interação dos pacts do frontend (status, cabeçalho e corpo pelas regras do pact), e os mesmos pacts são verificados nos serviços reais.",
       "niveis": [
         "unitario",
-        "componente"
+        "componente",
+        "contrato"
       ],
       "testes": [
-        "frontend/src/mocks/handlers.test.ts"
-      ],
-      "lacuna": "Os mocks não são conferidos contra o OpenAPI.",
-      "dia": 14
+        "frontend/src/mocks/handlers.test.ts",
+        "frontend/src/contratos/mocksSeguemOsPacts.test.ts#há pacts do frontend para os quatro serviços de negócio"
+      ]
     },
     {
       "id": "R17",
@@ -443,7 +455,7 @@
       "criterio": "Contratos",
       "limite": "Todos verificados; schemas Avro compatíveis",
       "bloqueante": true,
-      "evidencia": "Pact e compatibilidade de schemas",
+      "evidencia": "8 pacts (16 interações HTTP e 9 eventos) verificados no mvn verify; schemas conferidos com a linha de base e com o registry do Pulsar no CI",
       "dia": 14,
       "situacao": "parcial",
       "riscos": [

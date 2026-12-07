@@ -1,0 +1,135 @@
+{
+  "consumer": {
+    "name": "pagamentos-service"
+  },
+  "interactions": [
+    {
+      "comments": {
+        "testname": "br.dev.plataforma.pagamentos.PedidoEventosPactTest.pedidoCanceladoDepoisDaCobrancaEstorna(List)"
+      },
+      "contents": {
+        "content": {
+          "eventId": "0b0e4a8e-7d3c-4b4b-9b6e-2f3c4d5e6f70",
+          "pedidoId": "ped-pact-1",
+          "tenantId": "loja-pact"
+        },
+        "contentType": "application/json",
+        "encoded": false
+      },
+      "description": "pedido.cancelado",
+      "key": "163eea11",
+      "matchingRules": {
+        "body": {
+          "$.eventId": {
+            "combine": "AND",
+            "matchers": [
+              {
+                "match": "regex",
+                "regex": "[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}"
+              }
+            ]
+          },
+          "$.pedidoId": {
+            "combine": "AND",
+            "matchers": [
+              {
+                "match": "type"
+              }
+            ]
+          }
+        }
+      },
+      "metadata": {
+        "chave": "pedidoId",
+        "contentType": "application/json",
+        "topico": "persistent://plataforma/pedidos/pedido.cancelado.v1"
+      },
+      "pending": false,
+      "providerStates": [
+        {
+          "name": "o cliente cli-bruno cancelou o pedido ped-pact-1"
+        }
+      ],
+      "type": "Asynchronous/Messages"
+    },
+    {
+      "comments": {
+        "testname": "br.dev.plataforma.pagamentos.PedidoEventosPactTest.pedidoCriadoCobraOTotal(List)"
+      },
+      "contents": {
+        "content": {
+          "clienteId": "cli-bruno",
+          "eventId": "0b0e4a8e-7d3c-4b4b-9b6e-2f3c4d5e6f70",
+          "moeda": "BRL",
+          "pedidoId": "ped-pact-1",
+          "tenantId": "loja-pact",
+          "totalCentavos": 3780
+        },
+        "contentType": "application/json",
+        "encoded": false
+      },
+      "description": "pedido.criado",
+      "key": "44e4f3ca",
+      "matchingRules": {
+        "body": {
+          "$.eventId": {
+            "combine": "AND",
+            "matchers": [
+              {
+                "match": "regex",
+                "regex": "[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}"
+              }
+            ]
+          },
+          "$.moeda": {
+            "combine": "AND",
+            "matchers": [
+              {
+                "match": "type"
+              }
+            ]
+          },
+          "$.pedidoId": {
+            "combine": "AND",
+            "matchers": [
+              {
+                "match": "type"
+              }
+            ]
+          },
+          "$.totalCentavos": {
+            "combine": "AND",
+            "matchers": [
+              {
+                "match": "integer"
+              }
+            ]
+          }
+        }
+      },
+      "metadata": {
+        "chave": "pedidoId",
+        "contentType": "application/json",
+        "topico": "persistent://plataforma/pedidos/pedido.criado.v1"
+      },
+      "pending": false,
+      "providerStates": [
+        {
+          "name": "o cliente cli-bruno fez o pedido ped-pact-1 de 2 itens"
+        }
+      ],
+      "type": "Asynchronous/Messages"
+    }
+  ],
+  "metadata": {
+    "pact-jvm": {
+      "version": "4.7.7"
+    },
+    "pactSpecification": {
+      "version": "4.0"
+    }
+  },
+  "provider": {
+    "name": "pedidos-service"
+  }
+}

@@ -1,0 +1,177 @@
+{
+  "consumer": {
+    "name": "pedidos-service"
+  },
+  "interactions": [
+    {
+      "comments": {
+        "testname": "br.dev.plataforma.pedidos.PagamentoEventosPactTest.aprovadoConfirmaOPedido(List)"
+      },
+      "contents": {
+        "content": {
+          "eventId": "0b0e4a8e-7d3c-4b4b-9b6e-2f3c4d5e6f70",
+          "pagamentoId": "pag-1",
+          "pedidoId": "ped-pact-1",
+          "tenantId": "loja-pact"
+        },
+        "contentType": "application/json",
+        "encoded": false
+      },
+      "description": "pagamento.aprovado",
+      "key": "ceb9a003",
+      "matchingRules": {
+        "body": {
+          "$.eventId": {
+            "combine": "AND",
+            "matchers": [
+              {
+                "match": "regex",
+                "regex": "[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}"
+              }
+            ]
+          },
+          "$.pagamentoId": {
+            "combine": "AND",
+            "matchers": [
+              {
+                "match": "type"
+              }
+            ]
+          }
+        }
+      },
+      "metadata": {
+        "chave": "pedidoId",
+        "contentType": "application/json",
+        "topico": "persistent://plataforma/pagamentos/pagamento.aprovado.v1"
+      },
+      "pending": false,
+      "providerStates": [
+        {
+          "name": "o pedido ped-pact-1 de 3780 centavos est\u00E1 pendente e o cart\u00E3o autoriza"
+        }
+      ],
+      "type": "Asynchronous/Messages"
+    },
+    {
+      "comments": {
+        "testname": "br.dev.plataforma.pedidos.PagamentoEventosPactTest.recusadoCancelaOPedidoComOMotivo(List)"
+      },
+      "contents": {
+        "content": {
+          "eventId": "0b0e4a8e-7d3c-4b4b-9b6e-2f3c4d5e6f70",
+          "motivo": "Valor acima do limite de aprova\u00E7\u00E3o do gateway simulado.",
+          "pagamentoId": "pag-1",
+          "pedidoId": "ped-pact-1",
+          "tenantId": "loja-pact"
+        },
+        "contentType": "application/json",
+        "encoded": false
+      },
+      "description": "pagamento.recusado",
+      "key": "168d38e8",
+      "matchingRules": {
+        "body": {
+          "$.eventId": {
+            "combine": "AND",
+            "matchers": [
+              {
+                "match": "regex",
+                "regex": "[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}"
+              }
+            ]
+          },
+          "$.motivo": {
+            "combine": "AND",
+            "matchers": [
+              {
+                "match": "type"
+              }
+            ]
+          },
+          "$.pagamentoId": {
+            "combine": "AND",
+            "matchers": [
+              {
+                "match": "type"
+              }
+            ]
+          }
+        }
+      },
+      "metadata": {
+        "chave": "pedidoId",
+        "contentType": "application/json",
+        "topico": "persistent://plataforma/pagamentos/pagamento.recusado.v1"
+      },
+      "pending": false,
+      "providerStates": [
+        {
+          "name": "o pedido ped-pact-1 est\u00E1 pendente com total acima do limite do gateway"
+        }
+      ],
+      "type": "Asynchronous/Messages"
+    },
+    {
+      "comments": {
+        "testname": "br.dev.plataforma.pedidos.PagamentoEventosPactTest.estornadoEntraNaLinhaDoTempo(List)"
+      },
+      "contents": {
+        "content": {
+          "eventId": "0b0e4a8e-7d3c-4b4b-9b6e-2f3c4d5e6f70",
+          "pagamentoId": "pag-1",
+          "pedidoId": "ped-pact-1",
+          "tenantId": "loja-pact"
+        },
+        "contentType": "application/json",
+        "encoded": false
+      },
+      "description": "pagamento.estornado",
+      "key": "f99031c5",
+      "matchingRules": {
+        "body": {
+          "$.eventId": {
+            "combine": "AND",
+            "matchers": [
+              {
+                "match": "regex",
+                "regex": "[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}"
+              }
+            ]
+          },
+          "$.pagamentoId": {
+            "combine": "AND",
+            "matchers": [
+              {
+                "match": "type"
+              }
+            ]
+          }
+        }
+      },
+      "metadata": {
+        "chave": "pedidoId",
+        "contentType": "application/json",
+        "topico": "persistent://plataforma/pagamentos/pagamento.estornado.v1"
+      },
+      "pending": false,
+      "providerStates": [
+        {
+          "name": "o pedido ped-pact-1 foi pago e depois cancelado pelo cliente"
+        }
+      ],
+      "type": "Asynchronous/Messages"
+    }
+  ],
+  "metadata": {
+    "pact-jvm": {
+      "version": "4.7.7"
+    },
+    "pactSpecification": {
+      "version": "4.0"
+    }
+  },
+  "provider": {
+    "name": "pagamentos-service"
+  }
+}

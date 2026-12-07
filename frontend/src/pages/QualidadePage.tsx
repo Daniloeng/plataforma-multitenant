@@ -1,4 +1,7 @@
+import { CATALOG } from '../architecture/sources';
+import type { EventDefinition } from '../architecture/catalog';
 import { CoberturaMutacao } from '../components/qualidade/CoberturaMutacao';
+import { ContratosStatus } from '../components/qualidade/ContratosStatus';
 import { PiramideTestes } from '../components/qualidade/PiramideTestes';
 import {
   CriteriosGoNoGo,
@@ -7,8 +10,9 @@ import {
 } from '../components/qualidade/PlanoQualidade';
 import { Riscos } from '../components/qualidade/Riscos';
 import { CURRENT_DAY, REPOSITORY_URL } from '../data/roadmap';
+import { coberturaDosEventos, type PactResumo } from '../qualidade/contratos';
 import type { Estrategia, Inventario, Medicoes, SecaoDoD } from '../qualidade/estrategia';
-import { DEFINITION_OF_DONE, ESTRATEGIA, INVENTARIO, MEDICOES } from '../qualidade/sources';
+import { DEFINITION_OF_DONE, ESTRATEGIA, INVENTARIO, MEDICOES, PACTS } from '../qualidade/sources';
 
 interface Props {
   estrategia?: Estrategia;
@@ -17,6 +21,8 @@ interface Props {
   definitionOfDone?: readonly SecaoDoD[];
   /** null: medições ausentes (undefined usa as do repositório). */
   medicoes?: Medicoes | null;
+  pacts?: readonly PactResumo[];
+  eventos?: readonly EventDefinition[];
   diaAtual?: number;
 }
 
@@ -28,6 +34,8 @@ export function QualidadePage({
   inventario = INVENTARIO,
   definitionOfDone = DEFINITION_OF_DONE,
   medicoes = MEDICOES,
+  pacts = PACTS,
+  eventos = CATALOG.events,
   diaAtual = CURRENT_DAY,
 }: Props) {
   const altos = estrategia.riscos.filter((r) => r.prioridade === 'alta');
@@ -87,6 +95,7 @@ export function QualidadePage({
 
       <PiramideTestes inventario={inventario} />
       <CoberturaMutacao medicoes={medicoes} />
+      <ContratosStatus pacts={pacts} eventos={coberturaDosEventos(eventos, pacts)} />
       <Riscos riscos={estrategia.riscos} />
       <CriteriosGoNoGo criterios={estrategia.criterios} />
       <DefinitionOfDone secoes={definitionOfDone} />

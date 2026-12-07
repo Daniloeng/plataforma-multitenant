@@ -6,7 +6,7 @@ describe('RoadmapSection', () => {
   it('lista do status-service à qualidade dos testes, todos ativos', () => {
     render(<RoadmapSection />);
     const items = screen.getAllByRole('listitem');
-    expect(items).toHaveLength(12);
+    expect(items).toHaveLength(13);
 
     const status = screen.getByRole('listitem', { name: 'status-service' });
     expect(status).toHaveTextContent('Dia 1');

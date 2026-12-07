@@ -9,7 +9,8 @@ Uso, a partir da raiz do repositório:
 
 O inventário classifica cada teste num nível da pirâmide, pelo que o teste usa, não pelo nome:
 
-- contrato:    módulo libs/contracts ou classe com Contrato/Contract/Compatibility no nome
+- contrato:    módulo libs/contracts ou classe com Contrato/Contract/Compatibility/Pact no nome;
+               no frontend, os pacts (*.pact.test.ts) e a conferência dos mocks contra eles
 - integracao:  sobe infraestrutura real (Testcontainers)
 - componente:  sobe o Spring ou fatia web (SpringBootTest, WebMvcTest, MockMvc, WebTestClient);
                no frontend, teste que renderiza tela (render)
@@ -39,12 +40,15 @@ JOBS_E2E = ("compose", "kubernetes")
 # Passos que só preparam o ambiente ou conferem arquivos: não são cenários de ponta a ponta.
 PREPARO = re.compile(r"^(Subir|Construir|Carregar|Instalar|Cópias|Lint)|port-forward")
 
-JAVA_TESTE = re.compile(r"@(Test|ParameterizedTest|RepeatedTest|TestFactory)\b")
+JAVA_TESTE = re.compile(r"@(Test|ParameterizedTest|RepeatedTest|TestFactory|TestTemplate)\b")
 JAVA_INTEGRACAO = re.compile(r"@Testcontainers\b|@Container\b")
 JAVA_COMPONENTE = re.compile(
     r"@SpringBootTest\b|@WebMvcTest\b|@WebFluxTest\b|@DataMongoTest\b|\bMockMvc\w*|\bWebTestClient\b"
 )
-CONTRATO_NOME = re.compile(r"Contrato|Contract|Compatibility")
+CONTRATO_NOME = re.compile(r"Contrato|Contract|Compatibility|Pact")
+# Frontend: o consumidor grava os pacts (*.pact.test.ts) e os mocks do modo demo são conferidos
+# contra eles (mocksSeguemOsPacts.test.ts).
+TS_CONTRATO = re.compile(r"\.pact\.test\.tsx?$|SeguemOsPacts\.test\.tsx?$")
 # it( / test( / it.each( (o .each pode quebrar a tabela em várias linhas: conta pelo começo).
 TS_TESTE = re.compile(
     r"^\s*(?:it|test)(?:\.(?:skip|only|concurrent|todo|fails))*(?:\.each\b|\()", re.MULTILINE
@@ -69,7 +73,9 @@ def contar_java(fonte: str) -> int:
     return len(JAVA_TESTE.findall(fonte))
 
 
-def classificar_ts(fonte: str) -> str:
+def classificar_ts(fonte: str, caminho: str = "") -> str:
+    if TS_CONTRATO.search(caminho):
+        return "contrato"
     return "componente" if TS_COMPONENTE.search(fonte) else "unitario"
 
 
@@ -156,7 +162,7 @@ def inventariar(raiz: Path) -> dict:
     for f in sorted((raiz / "frontend/src").glob("**/*.test.ts*")):
         caminho = f.relative_to(raiz).as_posix()
         fonte = f.read_text(encoding="utf-8")
-        somar("frontend", classificar_ts(fonte), caminho, contar_ts(fonte))
+        somar("frontend", classificar_ts(fonte, caminho), caminho, contar_ts(fonte))
 
     ci = raiz / CI
     e2e = passos_e2e(ci.read_text(encoding="utf-8")) if ci.exists() else []
@@ -178,14 +184,14 @@ def inventariar(raiz: Path) -> dict:
 def referencia_existe(caminho: str, fonte: str, ref: str) -> bool:
     """O teste citado existe de verdade, e não só como trecho de comentário ou de outro nome:
 
-    - Java: método anotado com @Test (ou ParameterizedTest, RepeatedTest, TestFactory);
+    - Java: método anotado com @Test (ou ParameterizedTest, RepeatedTest, TestFactory, TestTemplate);
     - workflow: passo cujo nome é a referência inteira, ou ela seguida de " (detalhe)";
     - frontend: it/test cujo título é a referência inteira.
     """
     r = re.escape(ref)
     if caminho.endswith(".java"):
         padrao = (
-            r"@(?:Test|ParameterizedTest|RepeatedTest|TestFactory)\b(?:\([^)]*\))?\s*"
+            r"@(?:Test|ParameterizedTest|RepeatedTest|TestFactory|TestTemplate)\b(?:\([^)]*\))?\s*"
             r"(?:@[\w.]+(?:\([^)]*\))?\s*)*(?:(?:public|protected)\s+)?[\w<>?,\s]*?\b"
             rf"{r}\s*\("
         )

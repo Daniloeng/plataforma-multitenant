@@ -11,6 +11,7 @@ import {
   type Medicoes,
   type SecaoDoD,
 } from './estrategia';
+import { parsePacts, type PactResumo } from './contratos';
 
 const arquivos = import.meta.glob<string>(
   [
@@ -29,3 +30,12 @@ export const ESTRATEGIA: Estrategia = parseEstrategia(ler('estrategia.json'));
 export const INVENTARIO: Inventario | undefined = parseInventario(ler('inventario-testes.json'));
 export const MEDICOES: Medicoes | undefined = parseMedicoes(ler('medicoes.json'));
 export const DEFINITION_OF_DONE: SecaoDoD[] = parseDefinitionOfDone(ler('definition-of-done.md'));
+
+// Pacts versionados na raiz (Dia 14): o frontend e os serviços como consumidores.
+const pacts = import.meta.glob<string>('../../../pacts/*.json', {
+  query: '?raw',
+  import: 'default',
+  eager: true,
+});
+
+export const PACTS: PactResumo[] = parsePacts(pacts);

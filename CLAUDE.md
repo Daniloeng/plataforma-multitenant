@@ -7,7 +7,7 @@ multi-tenant de pedidos B2B + pagamentos em microsserviços. O plano de 22 dias 
 ## Idioma e estilo
 - Textos para pessoas (README, docs, mensagens de commit, PRs, UI) em **português do Brasil**.
 - Código de produção (classes, métodos, campos, variáveis) em inglês; comentários e Javadoc em
-  português. Exceção já estabelecida: no frontend e nos scripts de `scripts/qualidade/`, nomes do
+  português. Exceção já estabelecida: no frontend e nos scripts de `scripts/qualidade/` e `scripts/contratos/`, nomes do
   domínio e da QA podem ficar em português (`useCarrinho`, `parseMedicoes`, `exige_testes.py`). Nos testes, nomes de métodos e variáveis locais podem ficar em português, para o
   teste ler como uma especificação (`rejeitaFormatosInvalidos`).
 - Linguagem do negócio em português nos contratos: eventos (`pedido.criado`), campos de eventos e
@@ -19,6 +19,8 @@ multi-tenant de pedidos B2B + pagamentos em microsserviços. O plano de 22 dias 
 libs/platform-core/       tipos compartilhados (TenantId, IsolationLevel), sem Spring
 libs/contracts/           contratos: eventos Avro (gera classes Java) e OpenAPI; EventCatalog
 libs/platform-spring/     autoconfiguração comum: TenantContext/filtro X-Tenant-Id, TenantGuard, Outbox + relay, IdempotentConsumer, EventDecoder, EventSubscriber, Caller, database por tenant (isolation), métricas e tracing (observability)
+libs/contract-testing/    apoio aos testes de contrato (só escopo test): AvroJson, gateway simulado, ProvedorHttp (MockMvc), Eventos e Assinaturas
+pacts/                    pacts versionados (<consumidor>-<provedor>.json): frontend → APIs e consumidores de eventos (ADR-0019)
 services/gateway/         Spring Cloud Gateway (porta 8000): JWT do Keycloak, tenant do token, rate limit por plano, /api/v1/me
 services/tenant-service/  cadastro de tenants, /api/v1/tenants (porta 8081, só plataforma-admin); publica tenant.* pelo outbox; promoção de nível e namespace Pulsar plataforma/t-<id>
 services/catalogo-service/ produtos por tenant, /api/v1/produtos (porta 8082); publica produto.alterado e preco.alterado; consome tenant.*
@@ -31,11 +33,12 @@ deploy/helm/plataforma/   chart Helm da plataforma inteira (values-kind para o C
 deploy/argocd/            Argo CD: AppProject e app of apps (KEDA e plataforma)
 docs/qualidade/           estratégia de testes (ADR-0017): estrategia.json (riscos, critérios go/no-go), definition-of-done.md, inventario-testes.json (gerado)
 scripts/qualidade/        qualidade.py (inventário e rastreabilidade risco → teste), medicoes.py (cobertura + mutação em JSON), exige_testes.py (código sem teste não entra)
+scripts/contratos/        registry.py (schemas do repositório compatíveis com o registry do Pulsar)
 docs/runbooks/            um runbook por alerta (skill runbook)
 docs/dias/NN.md           diário detalhado de cada dia
 docs/adr/                 decisões de arquitetura (ADRs)
 docs/arquitetura/         event storming e diagramas (Mermaid)
-.claude/                  hooks (format, run-tests, exige-testes), subagentes (arquiteto, testador, estrategista-qa) e skills (adr, runbook)
+.claude/                  hooks (format, run-tests, exige-testes), subagentes (arquiteto, testador, estrategista-qa, revisor-contratos) e skills (adr, runbook)
 ```
 Novos microsserviços entram em `services/<nome>-service` (o `services/gateway` é a exceção: é
 infraestrutura de borda, não um serviço de negócio), como módulo do `pom.xml` raiz, dependem de
@@ -63,6 +66,8 @@ variável `<NOME>_URL` do gateway e do status-service).
 | Frontend em modo demo | `cd frontend && VITE_DEMO=true npm run dev` |
 | Inventário de testes e rastreabilidade dos riscos | `python3 scripts/qualidade/qualidade.py` (o CI roda com `--check`) |
 | Mutation testing (PIT, só testes rápidos) | `mvn -B -Djacoco.skip=true test-compile org.pitest:pitest-maven:mutationCoverage` (um módulo: `-pl <módulo>`; relatório em `target/pit-reports/index.html`) |
+| Testes de contrato (Pact) | `mvn -B -q test -pl <módulo> -am -Dtest='*PactTest' -Dsurefire.failIfNoSpecifiedTests=false -Djacoco.skip=true` e `cd frontend && npm run test:pact` (regravam `pacts/`: versione o resultado) |
+| Schemas contra o registry do Pulsar | `python3 scripts/contratos/registry.py` (Compose de pé) |
 | Código de produção tem teste? | `python3 scripts/qualidade/exige_testes.py --staged` (ou `--base origin/main`) |
 | Só testes rápidos (sem `*IT`) | `mvn -B -q test -pl <módulo> -am -Dtest='!*IT' -Dsurefire.failIfNoSpecifiedTests=false -Djacoco.skip=true` |
 
@@ -131,6 +136,13 @@ variável `<NOME>_URL` do gateway e do status-service).
   `PreToolUse` (`.claude/hooks/exige-testes.sh`) bloqueia o `git commit` e o CI bloqueia o PR.
   Exceção só com comentário `sem-teste: <motivo>` no arquivo. Teste que sobe contêiner termina em
   `IT`.
+- **Contratos** (ADR-0019): mudou resposta de API, evento ou o que um consumidor lê, mude o pact
+  do consumidor no mesmo PR e versione `pacts/` regenerado (o CI compara). O frontend grava os
+  pacts HTTP (`frontend/src/contratos/*.pact.test.ts`); cada serviço verifica o seu em
+  `FrontendPactTest`. Consumidor de evento tem `*EventosPactTest` (só os campos que usa) e o
+  produtor verifica em `EventosPublicadosPactTest`, com o evento montado pelo código de produção.
+  Estado novo (`given`) precisa de `@State` no provedor. Peça a revisão ao subagente
+  `revisor-contratos` antes de abrir PR que mude contrato.
 - **Decisões**: decisão de arquitetura vira ADR (skill `adr`); peça revisão ao subagente `arquiteto`
   antes de abrir PR que mude contratos ou fronteiras entre serviços.
 - **Custo zero até o Dia 10**: só ferramentas gratuitas; nada de serviços pagos.
