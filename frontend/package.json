@@ -14,7 +14,8 @@
     "test:coverage": "vitest run --coverage",
     "typecheck": "tsc --noEmit -p tsconfig.json",
     "format": "prettier --write .",
-    "format:check": "prettier --check ."
+    "format:check": "prettier --check .",
+    "test:pact": "vitest run --config vitest.pact.config.ts"
   },
   "dependencies": {
     "mermaid": "11.17.2",
@@ -23,6 +24,7 @@
     "react-dom": "19.1.10"
   },
   "devDependencies": {
+    "@pact-foundation/pact": "17.1.4",
     "@testing-library/dom": "10.4.2",
     "@testing-library/jest-dom": "6.10.0",
     "@testing-library/react": "16.3.0",

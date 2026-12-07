@@ -1,0 +1,164 @@
+{
+  "consumer": {
+    "name": "pedidos-service"
+  },
+  "interactions": [
+    {
+      "comments": {
+        "testname": "br.dev.plataforma.pedidos.CatalogoEventosPactTest.precoAlteradoGuardaOPrecoEmCentavos(List)"
+      },
+      "contents": {
+        "content": {
+          "eventId": "0b0e4a8e-7d3c-4b4b-9b6e-2f3c4d5e6f70",
+          "moeda": "BRL",
+          "precoCentavos": 1890,
+          "produtoId": "prd-1",
+          "sku": "CHA-MAT-250",
+          "tenantId": "loja-pact",
+          "versao": 1
+        },
+        "contentType": "application/json",
+        "encoded": false
+      },
+      "description": "preco.alterado",
+      "key": "c3c20d56",
+      "matchingRules": {
+        "body": {
+          "$.eventId": {
+            "combine": "AND",
+            "matchers": [
+              {
+                "match": "regex",
+                "regex": "[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}"
+              }
+            ]
+          },
+          "$.moeda": {
+            "combine": "AND",
+            "matchers": [
+              {
+                "match": "type"
+              }
+            ]
+          },
+          "$.precoCentavos": {
+            "combine": "AND",
+            "matchers": [
+              {
+                "match": "integer"
+              }
+            ]
+          },
+          "$.produtoId": {
+            "combine": "AND",
+            "matchers": [
+              {
+                "match": "type"
+              }
+            ]
+          },
+          "$.versao": {
+            "combine": "AND",
+            "matchers": [
+              {
+                "match": "integer"
+              }
+            ]
+          }
+        }
+      },
+      "metadata": {
+        "chave": "produtoId",
+        "contentType": "application/json",
+        "topico": "persistent://plataforma/catalogo/preco.alterado.v1"
+      },
+      "pending": false,
+      "providerStates": [
+        {
+          "name": "o produto CHA-MAT-250 foi cadastrado no tenant loja-pact"
+        }
+      ],
+      "type": "Asynchronous/Messages"
+    },
+    {
+      "comments": {
+        "testname": "br.dev.plataforma.pedidos.CatalogoEventosPactTest.produtoAlteradoCriaACopiaLocal(List)"
+      },
+      "contents": {
+        "content": {
+          "ativo": true,
+          "eventId": "0b0e4a8e-7d3c-4b4b-9b6e-2f3c4d5e6f70",
+          "nome": "Ch\u00E1 mate 250 g",
+          "produtoId": "prd-1",
+          "sku": "CHA-MAT-250",
+          "tenantId": "loja-pact",
+          "versao": 1
+        },
+        "contentType": "application/json",
+        "encoded": false
+      },
+      "description": "produto.alterado",
+      "key": "c53d2f70",
+      "matchingRules": {
+        "body": {
+          "$.ativo": {
+            "combine": "AND",
+            "matchers": [
+              {
+                "match": "type"
+              }
+            ]
+          },
+          "$.eventId": {
+            "combine": "AND",
+            "matchers": [
+              {
+                "match": "regex",
+                "regex": "[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}"
+              }
+            ]
+          },
+          "$.produtoId": {
+            "combine": "AND",
+            "matchers": [
+              {
+                "match": "type"
+              }
+            ]
+          },
+          "$.versao": {
+            "combine": "AND",
+            "matchers": [
+              {
+                "match": "integer"
+              }
+            ]
+          }
+        }
+      },
+      "metadata": {
+        "chave": "produtoId",
+        "contentType": "application/json",
+        "topico": "persistent://plataforma/catalogo/produto.alterado.v1"
+      },
+      "pending": false,
+      "providerStates": [
+        {
+          "name": "o produto CHA-MAT-250 foi cadastrado no tenant loja-pact"
+        }
+      ],
+      "type": "Asynchronous/Messages"
+    }
+  ],
+  "metadata": {
+    "pact-jvm": {
+      "version": "4.7.7"
+    },
+    "pactSpecification": {
+      "version": "4.0"
+    }
+  },
+  "provider": {
+    "name": "catalogo-service"
+  }
+}

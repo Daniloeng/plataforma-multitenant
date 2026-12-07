@@ -1,0 +1,137 @@
+{
+  "consumer": {
+    "name": "catalogo-service"
+  },
+  "interactions": [
+    {
+      "comments": {
+        "testname": "br.dev.plataforma.catalogo.TenantEventosPactTest.tenantCriadoGravaOPlanoAtivo(List)"
+      },
+      "contents": {
+        "content": {
+          "eventId": "0b0e4a8e-7d3c-4b4b-9b6e-2f3c4d5e6f70",
+          "plano": "PROFISSIONAL",
+          "tenantId": "loja-pact",
+          "versao": 0
+        },
+        "contentType": "application/json",
+        "encoded": false
+      },
+      "description": "tenant.criado",
+      "key": "575d0422",
+      "matchingRules": {
+        "body": {
+          "$.eventId": {
+            "combine": "AND",
+            "matchers": [
+              {
+                "match": "regex",
+                "regex": "[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}"
+              }
+            ]
+          },
+          "$.plano": {
+            "combine": "AND",
+            "matchers": [
+              {
+                "match": "regex",
+                "regex": "GRATUITO|PROFISSIONAL|EMPRESARIAL"
+              }
+            ]
+          },
+          "$.versao": {
+            "combine": "AND",
+            "matchers": [
+              {
+                "match": "integer"
+              }
+            ]
+          }
+        }
+      },
+      "metadata": {
+        "chave": "tenantId",
+        "contentType": "application/json",
+        "topico": "persistent://plataforma/tenants/tenant.criado.v1"
+      },
+      "pending": false,
+      "providerStates": [
+        {
+          "name": "o tenant loja-pact foi cadastrado no plano PROFISSIONAL"
+        }
+      ],
+      "type": "Asynchronous/Messages"
+    },
+    {
+      "comments": {
+        "testname": "br.dev.plataforma.catalogo.TenantEventosPactTest.tenantAlteradoGravaASuspensao(List)"
+      },
+      "contents": {
+        "content": {
+          "ativo": false,
+          "eventId": "0b0e4a8e-7d3c-4b4b-9b6e-2f3c4d5e6f70",
+          "plano": "PROFISSIONAL",
+          "tenantId": "loja-pact",
+          "versao": 1
+        },
+        "contentType": "application/json",
+        "encoded": false
+      },
+      "description": "tenant.alterado",
+      "key": "d4ace150",
+      "matchingRules": {
+        "body": {
+          "$.eventId": {
+            "combine": "AND",
+            "matchers": [
+              {
+                "match": "regex",
+                "regex": "[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}"
+              }
+            ]
+          },
+          "$.plano": {
+            "combine": "AND",
+            "matchers": [
+              {
+                "match": "regex",
+                "regex": "GRATUITO|PROFISSIONAL|EMPRESARIAL"
+              }
+            ]
+          },
+          "$.versao": {
+            "combine": "AND",
+            "matchers": [
+              {
+                "match": "integer"
+              }
+            ]
+          }
+        }
+      },
+      "metadata": {
+        "chave": "tenantId",
+        "contentType": "application/json",
+        "topico": "persistent://plataforma/tenants/tenant.alterado.v1"
+      },
+      "pending": false,
+      "providerStates": [
+        {
+          "name": "o tenant loja-pact foi suspenso"
+        }
+      ],
+      "type": "Asynchronous/Messages"
+    }
+  ],
+  "metadata": {
+    "pact-jvm": {
+      "version": "4.7.7"
+    },
+    "pactSpecification": {
+      "version": "4.0"
+    }
+  },
+  "provider": {
+    "name": "tenant-service"
+  }
+}

@@ -94,8 +94,15 @@ export const ROADMAP: readonly RoadmapService[] = [
       'Audita os testes de dev com mutation testing (PIT) no CI, exige mutation score mínimo em pedidos, pagamentos e catálogo e barra código de produção sem teste.',
     situation: 'Ativo',
   },
+  {
+    name: 'Contratos entre serviços',
+    day: 14,
+    responsibility:
+      'Pacts do frontend com as APIs e dos consumidores de eventos Pulsar, verificados nos provedores a cada build; schemas conferidos com o registry do Pulsar.',
+    situation: 'Ativo',
+  },
 ];
 
-export const CURRENT_DAY = 13;
+export const CURRENT_DAY = 14;
 export const TOTAL_DAYS = 22;
 export const REPOSITORY_URL = 'https://github.com/Daniloeng/plataforma-multitenant';

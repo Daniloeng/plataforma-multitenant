@@ -22,6 +22,7 @@
     <module>libs/platform-core</module>
     <module>libs/contracts</module>
     <module>libs/platform-spring</module>
+    <module>libs/contract-testing</module>
     <module>services/status-service</module>
     <module>services/tenant-service</module>
     <module>services/catalogo-service</module>
@@ -44,6 +45,8 @@
     <pitest.version>1.30.2</pitest.version>
     <pitest-junit5.version>1.2.3</pitest-junit5.version>
     <pit.limite>0</pit.limite>
+    <!-- Testes de contrato (Dia 14, ADR-0019) -->
+    <pact.version>4.7.7</pact.version>
   </properties>
 
   <dependencyManagement>
@@ -70,6 +73,27 @@
         <artifactId>platform-spring</artifactId>
         <version>${project.version}</version>
       </dependency>
+      <dependency>
+        <groupId>br.dev.plataforma</groupId>
+        <artifactId>contract-testing</artifactId>
+        <version>${project.version}</version>
+        <scope>test</scope>
+      </dependency>
+      <dependency>
+        <groupId>au.com.dius.pact.consumer</groupId>
+        <artifactId>junit5</artifactId>
+        <version>${pact.version}</version>
+      </dependency>
+      <dependency>
+        <groupId>au.com.dius.pact.provider</groupId>
+        <artifactId>junit5</artifactId>
+        <version>${pact.version}</version>
+      </dependency>
+      <dependency>
+        <groupId>au.com.dius.pact.provider</groupId>
+        <artifactId>spring6</artifactId>
+        <version>${pact.version}</version>
+      </dependency>
     </dependencies>
   </dependencyManagement>
 
@@ -87,6 +111,12 @@
               <include>**/*Test.java</include>
               <include>**/*IT.java</include>
             </includes>
+            <!-- Pacts (Dia 14): os consumidores gravam e os provedores leem pacts/ na raiz. -->
+            <systemPropertyVariables>
+              <pact.rootDir>${maven.multiModuleProjectDirectory}/pacts</pact.rootDir>
+              <pact.writer.overwrite>true</pact.writer.overwrite>
+              <pact.verifier.publishResults>false</pact.verifier.publishResults>
+            </systemPropertyVariables>
           </configuration>
         </plugin>
         <!-- mvn -pl <módulo> -am test-compile org.pitest:pitest-maven:mutationCoverage
@@ -115,6 +145,8 @@
             </excludedClasses>
             <excludedTestClasses>
               <param>**.*IT</param>
+              <!-- Pacts provam o formato trocado entre serviços, não a regra (ADR-0019). -->
+              <param>**.*PactTest</param>
             </excludedTestClasses>
             <outputFormats>
               <param>XML</param>

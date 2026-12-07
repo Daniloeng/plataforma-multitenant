@@ -1,18 +1,25 @@
 {
   "descricao": "Gerado por scripts/qualidade/qualidade.py; não edite à mão.",
-  "total": 1074,
+  "total": 1145,
   "niveis": {
-    "unitario": 700,
-    "componente": 259,
+    "unitario": 727,
+    "componente": 267,
     "integracao": 65,
-    "contrato": 35,
-    "e2e": 15
+    "contrato": 70,
+    "e2e": 16
   },
   "modulos": [
     {
       "modulo": "frontend",
-      "unitario": 366,
-      "componente": 216,
+      "unitario": 379,
+      "componente": 219,
+      "integracao": 0,
+      "contrato": 18
+    },
+    {
+      "modulo": "libs/contract-testing",
+      "unitario": 14,
+      "componente": 5,
       "integracao": 0,
       "contrato": 0
     },
@@ -42,7 +49,7 @@
       "unitario": 59,
       "componente": 8,
       "integracao": 7,
-      "contrato": 0
+      "contrato": 4
     },
     {
       "modulo": "services/gateway",
@@ -56,14 +63,14 @@
       "unitario": 45,
       "componente": 6,
       "integracao": 4,
-      "contrato": 0
+      "contrato": 4
     },
     {
       "modulo": "services/pedidos-service",
       "unitario": 130,
       "componente": 0,
       "integracao": 12,
-      "contrato": 0
+      "contrato": 7
     },
     {
       "modulo": "services/status-service",
@@ -77,7 +84,7 @@
       "unitario": 8,
       "componente": 0,
       "integracao": 11,
-      "contrato": 0
+      "contrato": 2
     }
   ],
   "e2e": [
@@ -94,6 +101,7 @@
         "Pedidos pelo gateway (preço do catálogo, idempotência e papéis)",
         "Saga de pagamento pelo gateway (aprova, recusa acima do limite e estorna)",
         "Promoção de nível pelo gateway (POOL → BRIDGE, database e namespace próprios)",
+        "Schemas do repositório compatíveis com o registry do Pulsar",
         "Observabilidade (alertas testados, métricas, Prometheus, Grafana e trace entre serviços)"
       ]
     },
@@ -109,6 +117,18 @@
   ],
   "arquivos": {
     "unitario": [
+      {
+        "arquivo": "libs/contract-testing/src/test/java/br/dev/plataforma/contracttesting/AvroJsonTest.java",
+        "testes": 8
+      },
+      {
+        "arquivo": "libs/contract-testing/src/test/java/br/dev/plataforma/contracttesting/ComCabecalhosTest.java",
+        "testes": 1
+      },
+      {
+        "arquivo": "libs/contract-testing/src/test/java/br/dev/plataforma/contracttesting/EventosTest.java",
+        "testes": 5
+      },
       {
         "arquivo": "libs/platform-core/src/test/java/br/dev/plataforma/core/IsolationLevelTest.java",
         "testes": 6
@@ -346,6 +366,10 @@
         "testes": 13
       },
       {
+        "arquivo": "frontend/src/contratos/conferePact.test.ts",
+        "testes": 7
+      },
+      {
         "arquivo": "frontend/src/hooks/useCarrinho.test.ts",
         "testes": 7
       },
@@ -402,6 +426,10 @@
         "testes": 16
       },
       {
+        "arquivo": "frontend/src/qualidade/contratos.test.ts",
+        "testes": 6
+      },
+      {
         "arquivo": "frontend/src/qualidade/estrategia.test.ts",
         "testes": 18
       },
@@ -419,6 +447,10 @@
       }
     ],
     "componente": [
+      {
+        "arquivo": "libs/contract-testing/src/test/java/br/dev/plataforma/contracttesting/ProvedorHttpTest.java",
+        "testes": 5
+      },
       {
         "arquivo": "libs/platform-spring/src/test/java/br/dev/plataforma/spring/TenantContextFilterTest.java",
         "testes": 6
@@ -498,6 +530,10 @@
       {
         "arquivo": "frontend/src/components/qualidade/CoberturaMutacao.test.tsx",
         "testes": 6
+      },
+      {
+        "arquivo": "frontend/src/components/qualidade/ContratosStatus.test.tsx",
+        "testes": 3
       },
       {
         "arquivo": "frontend/src/pages/ArchitecturePage.test.tsx",
@@ -600,8 +636,76 @@
         "testes": 2
       },
       {
+        "arquivo": "services/catalogo-service/src/test/java/br/dev/plataforma/catalogo/EventosPublicadosPactTest.java",
+        "testes": 1
+      },
+      {
+        "arquivo": "services/catalogo-service/src/test/java/br/dev/plataforma/catalogo/FrontendPactTest.java",
+        "testes": 1
+      },
+      {
+        "arquivo": "services/catalogo-service/src/test/java/br/dev/plataforma/catalogo/TenantEventosPactTest.java",
+        "testes": 2
+      },
+      {
+        "arquivo": "services/pagamentos-service/src/test/java/br/dev/plataforma/pagamentos/EventosPublicadosPactTest.java",
+        "testes": 1
+      },
+      {
+        "arquivo": "services/pagamentos-service/src/test/java/br/dev/plataforma/pagamentos/FrontendPactTest.java",
+        "testes": 1
+      },
+      {
+        "arquivo": "services/pagamentos-service/src/test/java/br/dev/plataforma/pagamentos/PedidoEventosPactTest.java",
+        "testes": 2
+      },
+      {
+        "arquivo": "services/pedidos-service/src/test/java/br/dev/plataforma/pedidos/CatalogoEventosPactTest.java",
+        "testes": 2
+      },
+      {
+        "arquivo": "services/pedidos-service/src/test/java/br/dev/plataforma/pedidos/EventosPublicadosPactTest.java",
+        "testes": 1
+      },
+      {
+        "arquivo": "services/pedidos-service/src/test/java/br/dev/plataforma/pedidos/FrontendPactTest.java",
+        "testes": 1
+      },
+      {
+        "arquivo": "services/pedidos-service/src/test/java/br/dev/plataforma/pedidos/PagamentoEventosPactTest.java",
+        "testes": 3
+      },
+      {
         "arquivo": "services/status-service/src/test/java/br/dev/plataforma/status/ContratoStatusTest.java",
         "testes": 1
+      },
+      {
+        "arquivo": "services/tenant-service/src/test/java/br/dev/plataforma/tenants/EventosPublicadosPactTest.java",
+        "testes": 1
+      },
+      {
+        "arquivo": "services/tenant-service/src/test/java/br/dev/plataforma/tenants/FrontendPactTest.java",
+        "testes": 1
+      },
+      {
+        "arquivo": "frontend/src/contratos/catalogo.pact.test.ts",
+        "testes": 5
+      },
+      {
+        "arquivo": "frontend/src/contratos/mocksSeguemOsPacts.test.ts",
+        "testes": 2
+      },
+      {
+        "arquivo": "frontend/src/contratos/pagamentos.pact.test.ts",
+        "testes": 3
+      },
+      {
+        "arquivo": "frontend/src/contratos/pedidos.pact.test.ts",
+        "testes": 5
+      },
+      {
+        "arquivo": "frontend/src/contratos/tenants.pact.test.ts",
+        "testes": 3
       }
     ],
     "e2e": [
@@ -654,6 +758,11 @@
         "arquivo": ".github/workflows/ci.yml#compose",
         "testes": 1,
         "passo": "Promoção de nível pelo gateway (POOL → BRIDGE, database e namespace próprios)"
+      },
+      {
+        "arquivo": ".github/workflows/ci.yml#compose",
+        "testes": 1,
+        "passo": "Schemas do repositório compatíveis com o registry do Pulsar"
       },
       {
         "arquivo": ".github/workflows/ci.yml#compose",

@@ -10,7 +10,7 @@ ferramentas gratuitas.
 
 **Demo:** <https://daniloeng.github.io/plataforma-multitenant/> (frontend em modo demo, API simulada)
 
-## Estado atual: Dia 13 de 22 (fase de QA; MVP1 em `v0.1.0-mvp1`)
+## Estado atual: Dia 14 de 22 (fase de QA; MVP1 em `v0.1.0-mvp1`)
 
 | Componente | Situação |
 |---|---|
@@ -25,7 +25,7 @@ ferramentas gratuitas.
 | Pagamentos | ✅ Ativo: cobra cada `pedido.criado` num gateway simulado (aprova até R$ 10.000,00), estorna pedidos cancelados, ledger de partida dobrada em `/api/v1/ledger/lancamentos`; Pedidos confirma, cancela recusados e expira PENDENTE após 15 min |
 | Estratégia de testes | ✅ Baseada em risco (ADR-0017): 19 riscos com rastreabilidade até os testes conferida no CI, pirâmide medida por módulo, Definition of Done e 12 critérios go/no-go ([estratégia](docs/qualidade/estrategia-de-testes.md)); página **Qualidade** no frontend |
 | Qualidade dos testes | ✅ Mutation testing com PIT no CI (ADR-0018): pagamentos 100%, pedidos 91,5% e catálogo 100% com testes rápidos (mínimo 60%); hook do Claude Code e job do CI barram código de produção sem teste; painel de cobertura e mutação na página Qualidade ([auditoria](docs/qualidade/auditoria-testes.md)) |
-| Contratos | 10 eventos Avro, 6 APIs OpenAPI, 18 ADRs ([arquitetura](docs/arquitetura/event-storming.md)) |
+| Contratos | ✅ 10 eventos Avro, 6 APIs OpenAPI, 19 ADRs ([arquitetura](docs/arquitetura/event-storming.md)); testes de contrato com Pact (ADR-0019): 8 pacts em [`pacts/`](pacts) (16 interações do frontend com as APIs e 9 eventos Pulsar) verificados nos serviços a cada build, schemas conferidos com o registry do Pulsar no CI |
 | Cobertura (linhas) | `platform-core` 100% · `contracts` 100% · `platform-spring` 88,3% · `gateway` 92,7% · `catalogo-service` 94,2% · `pedidos-service` 94,0% · `pagamentos-service` 99,1% · `tenant-service` 95,4% · `status-service` 99,0% · frontend 99,75% (mínimo exigido: 80%) |
 
 ## Arquitetura (visão alvo)
@@ -125,6 +125,24 @@ CLAUDE.md                 regras e comandos para o Claude Code
 
 Cada dia equivale a ~10 h de trabalho executado pelo Claude Code e revisado pelo Danilo, e termina
 com PR mergeado, tag `dia-NN`, frontend funcionando e esta seção atualizada.
+
+### Dia 14: contratos entre serviços · [detalhes](docs/dias/14.md)
+
+- **Feito:** testes de contrato guiados pelo consumidor com Pact. O frontend grava 16 interações
+  com as quatro APIs de negócio e cada serviço verifica o pact dele no `mvn verify`. Os eventos do
+  Pulsar têm 5 pacts de mensagem (9 eventos), verificados com o evento que o código de produção
+  monta, e conferem também a chave do agregado. O CI regrava os pacts e falha se o versionado em
+  `pacts/` for diferente, e pergunta ao registry do Pulsar se cada schema é compatível. Os mocks do
+  modo demo são conferidos contra os pacts do frontend. ADR-0019. Seção **Contratos entre
+  serviços** na página Qualidade.
+- **Por quê:** a compatibilidade de schema protege o formato publicado, não o que cada consumidor
+  usa; e a demo do Pages podia se afastar da API real sem ninguém perceber (riscos R06 e R16).
+- **Como testar:** `cd frontend && npm run test:pact`,
+  `mvn -B -q test -pl services/pedidos-service -am -Dtest='*PactTest' -Dsurefire.failIfNoSpecifiedTests=false`
+  e a página `#/qualidade`.
+- **Claude Code:** subagente novo `revisor-contratos`, que revisou o PR antes de abrir e achou o
+  gateway simulado permissivo demais, a chave do evento sem conferência e a resposta real do
+  registry do Pulsar diferente da simulada.
 
 ### Dia 13: qualidade dos testes · [detalhes](docs/dias/13.md)
 
@@ -337,5 +355,6 @@ com PR mergeado, tag `dia-NN`, frontend funcionando e esta seção atualizada.
 | 11 ✅ | Helm, kind, KEDA, Argo CD; **MVP1** | MVP1 completo |
 | 12 ✅ | Estratégia de testes: plano, riscos, pirâmide e Definition of Done | Página Qualidade |
 | 13 ✅ | Auditoria dos testes e mutação (PIT); código sem teste barrado | Cobertura e mutation score |
-| 14 a 17 | Contratos, isolamento, E2E, consistência de eventos | Painéis de qualidade |
+| 14 ✅ | Testes de contrato (Pact) e compatibilidade de schemas | Situação dos contratos |
+| 15 a 17 | Isolamento, E2E, consistência de eventos | Painéis de qualidade |
 | 18 a 22 | Performance (k6), caos, segurança, pipeline de certificação, **go/no-go v1.0.0** | Painel go/no-go |

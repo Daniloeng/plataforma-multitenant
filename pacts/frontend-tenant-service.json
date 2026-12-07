@@ -1,0 +1,318 @@
+{
+  "consumer": {
+    "name": "frontend"
+  },
+  "interactions": [
+    {
+      "description": "a listagem de tenants",
+      "pending": false,
+      "providerStates": [
+        {
+          "name": "o tenant atacado-vale-verde existe no nível BRIDGE"
+        }
+      ],
+      "request": {
+        "headers": {
+          "Authorization": [
+            "Bearer demo-admin"
+          ]
+        },
+        "method": "GET",
+        "path": "/api/v1/tenants",
+        "query": {
+          "limite": [
+            "20"
+          ]
+        }
+      },
+      "response": {
+        "body": {
+          "content": {
+            "itens": [
+              {
+                "ativo": true,
+                "criadoEm": "2026-11-26T09:00:00Z",
+                "id": "atacado-vale-verde",
+                "nivelIsolamento": "POOL",
+                "nome": "Atacado Vale Verde",
+                "plano": "PROFISSIONAL"
+              }
+            ]
+          },
+          "contentType": "application/json",
+          "encoded": false
+        },
+        "headers": {
+          "Content-Type": [
+            "application/json"
+          ]
+        },
+        "matchingRules": {
+          "body": {
+            "$.itens": {
+              "combine": "AND",
+              "matchers": [
+                {
+                  "match": "type",
+                  "min": 1
+                }
+              ]
+            },
+            "$.itens[*].ativo": {
+              "combine": "AND",
+              "matchers": [
+                {
+                  "match": "type"
+                }
+              ]
+            },
+            "$.itens[*].criadoEm": {
+              "combine": "AND",
+              "matchers": [
+                {
+                  "match": "regex",
+                  "regex": "^\\d{4}-\\d{2}-\\d{2}T\\d{2}:\\d{2}:\\d{2}(\\.\\d+)?(Z|[+-]\\d{2}:\\d{2})$"
+                }
+              ]
+            },
+            "$.itens[*].id": {
+              "combine": "AND",
+              "matchers": [
+                {
+                  "match": "type"
+                }
+              ]
+            },
+            "$.itens[*].nivelIsolamento": {
+              "combine": "AND",
+              "matchers": [
+                {
+                  "match": "regex",
+                  "regex": "^(POOL|BRIDGE|SILO)$"
+                }
+              ]
+            },
+            "$.itens[*].nome": {
+              "combine": "AND",
+              "matchers": [
+                {
+                  "match": "type"
+                }
+              ]
+            },
+            "$.itens[*].plano": {
+              "combine": "AND",
+              "matchers": [
+                {
+                  "match": "regex",
+                  "regex": "^(GRATUITO|PROFISSIONAL|EMPRESARIAL)$"
+                }
+              ]
+            }
+          },
+          "header": {
+            "Content-Type": {
+              "combine": "AND",
+              "matchers": [
+                {
+                  "match": "regex",
+                  "regex": "^application\\/json.*"
+                }
+              ]
+            }
+          }
+        },
+        "status": 200
+      },
+      "type": "Synchronous/HTTP"
+    },
+    {
+      "description": "a promoção de um tenant para SILO",
+      "pending": false,
+      "providerStates": [
+        {
+          "name": "o tenant atacado-vale-verde existe no nível BRIDGE"
+        }
+      ],
+      "request": {
+        "body": {
+          "content": {
+            "nivelIsolamento": "SILO"
+          },
+          "contentType": "application/json",
+          "encoded": false
+        },
+        "headers": {
+          "Authorization": [
+            "Bearer demo-admin"
+          ],
+          "Content-Type": [
+            "application/json"
+          ]
+        },
+        "method": "POST",
+        "path": "/api/v1/tenants/atacado-vale-verde/promocao"
+      },
+      "response": {
+        "body": {
+          "content": {
+            "ativo": true,
+            "criadoEm": "2026-11-26T09:00:00Z",
+            "id": "atacado-vale-verde",
+            "nivelIsolamento": "SILO",
+            "nome": "Atacado Vale Verde",
+            "plano": "PROFISSIONAL"
+          },
+          "contentType": "application/json",
+          "encoded": false
+        },
+        "headers": {
+          "Content-Type": [
+            "application/json"
+          ]
+        },
+        "matchingRules": {
+          "body": {
+            "$.ativo": {
+              "combine": "AND",
+              "matchers": [
+                {
+                  "match": "type"
+                }
+              ]
+            },
+            "$.criadoEm": {
+              "combine": "AND",
+              "matchers": [
+                {
+                  "match": "regex",
+                  "regex": "^\\d{4}-\\d{2}-\\d{2}T\\d{2}:\\d{2}:\\d{2}(\\.\\d+)?(Z|[+-]\\d{2}:\\d{2})$"
+                }
+              ]
+            },
+            "$.nome": {
+              "combine": "AND",
+              "matchers": [
+                {
+                  "match": "type"
+                }
+              ]
+            },
+            "$.plano": {
+              "combine": "AND",
+              "matchers": [
+                {
+                  "match": "regex",
+                  "regex": "^(GRATUITO|PROFISSIONAL|EMPRESARIAL)$"
+                }
+              ]
+            }
+          },
+          "header": {
+            "Content-Type": {
+              "combine": "AND",
+              "matchers": [
+                {
+                  "match": "regex",
+                  "regex": "^application\\/json.*"
+                }
+              ]
+            }
+          }
+        },
+        "status": 200
+      },
+      "type": "Synchronous/HTTP"
+    },
+    {
+      "description": "o cadastro de um tenant",
+      "pending": false,
+      "providerStates": [
+        {
+          "name": "o tenant mercado-pact não existe"
+        }
+      ],
+      "request": {
+        "body": {
+          "content": {
+            "id": "mercado-pact",
+            "nome": "Mercado Pact",
+            "plano": "GRATUITO"
+          },
+          "contentType": "application/json",
+          "encoded": false
+        },
+        "headers": {
+          "Authorization": [
+            "Bearer demo-admin"
+          ],
+          "Content-Type": [
+            "application/json"
+          ]
+        },
+        "method": "POST",
+        "path": "/api/v1/tenants"
+      },
+      "response": {
+        "body": {
+          "content": {
+            "ativo": true,
+            "criadoEm": "2026-11-26T09:00:00Z",
+            "id": "mercado-pact",
+            "nivelIsolamento": "POOL",
+            "nome": "Mercado Pact",
+            "plano": "GRATUITO"
+          },
+          "contentType": "application/json",
+          "encoded": false
+        },
+        "headers": {
+          "Content-Type": [
+            "application/json"
+          ]
+        },
+        "matchingRules": {
+          "body": {
+            "$.criadoEm": {
+              "combine": "AND",
+              "matchers": [
+                {
+                  "match": "regex",
+                  "regex": "^\\d{4}-\\d{2}-\\d{2}T\\d{2}:\\d{2}:\\d{2}(\\.\\d+)?(Z|[+-]\\d{2}:\\d{2})$"
+                }
+              ]
+            }
+          },
+          "header": {
+            "Content-Type": {
+              "combine": "AND",
+              "matchers": [
+                {
+                  "match": "regex",
+                  "regex": "^application\\/json.*"
+                }
+              ]
+            }
+          }
+        },
+        "status": 201
+      },
+      "type": "Synchronous/HTTP"
+    }
+  ],
+  "metadata": {
+    "pact-js": {
+      "version": "17.1.4"
+    },
+    "pactRust": {
+      "ffi": "0.5.8",
+      "models": "1.3.16"
+    },
+    "pactSpecification": {
+      "version": "4.0"
+    }
+  },
+  "provider": {
+    "name": "tenant-service"
+  }
+}
