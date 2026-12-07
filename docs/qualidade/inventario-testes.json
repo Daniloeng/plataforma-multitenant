@@ -1,9 +1,9 @@
 {
   "descricao": "Gerado por scripts/qualidade/qualidade.py; não edite à mão.",
-  "total": 841,
+  "total": 1074,
   "niveis": {
-    "unitario": 487,
-    "componente": 239,
+    "unitario": 700,
+    "componente": 259,
     "integracao": 65,
     "contrato": 35,
     "e2e": 15
@@ -11,8 +11,8 @@
   "modulos": [
     {
       "modulo": "frontend",
-      "unitario": 363,
-      "componente": 210,
+      "unitario": 366,
+      "componente": 216,
       "integracao": 0,
       "contrato": 0
     },
@@ -39,8 +39,8 @@
     },
     {
       "modulo": "services/catalogo-service",
-      "unitario": 0,
-      "componente": 0,
+      "unitario": 59,
+      "componente": 8,
       "integracao": 7,
       "contrato": 0
     },
@@ -53,14 +53,14 @@
     },
     {
       "modulo": "services/pagamentos-service",
-      "unitario": 8,
-      "componente": 0,
+      "unitario": 45,
+      "componente": 6,
       "integracao": 4,
       "contrato": 0
     },
     {
       "modulo": "services/pedidos-service",
-      "unitario": 16,
+      "unitario": 130,
       "componente": 0,
       "integracao": 12,
       "contrato": 0
@@ -150,6 +150,26 @@
         "testes": 5
       },
       {
+        "arquivo": "services/catalogo-service/src/test/java/br/dev/plataforma/catalogo/ApiErrorsTest.java",
+        "testes": 6
+      },
+      {
+        "arquivo": "services/catalogo-service/src/test/java/br/dev/plataforma/catalogo/ProdutoDocumentTest.java",
+        "testes": 7
+      },
+      {
+        "arquivo": "services/catalogo-service/src/test/java/br/dev/plataforma/catalogo/ProdutoServiceTest.java",
+        "testes": 32
+      },
+      {
+        "arquivo": "services/catalogo-service/src/test/java/br/dev/plataforma/catalogo/TenantEventosTest.java",
+        "testes": 5
+      },
+      {
+        "arquivo": "services/catalogo-service/src/test/java/br/dev/plataforma/catalogo/ValoresDoCatalogoTest.java",
+        "testes": 9
+      },
+      {
         "arquivo": "services/gateway/src/test/java/br/dev/plataforma/gateway/PortaDeGestaoTest.java",
         "testes": 1
       },
@@ -160,6 +180,18 @@
       {
         "arquivo": "services/gateway/src/test/java/br/dev/plataforma/gateway/TenantCatalogLoaderTest.java",
         "testes": 5
+      },
+      {
+        "arquivo": "services/pagamentos-service/src/test/java/br/dev/plataforma/pagamentos/ApiErrorsTest.java",
+        "testes": 4
+      },
+      {
+        "arquivo": "services/pagamentos-service/src/test/java/br/dev/plataforma/pagamentos/CobrancaServiceTest.java",
+        "testes": 11
+      },
+      {
+        "arquivo": "services/pagamentos-service/src/test/java/br/dev/plataforma/pagamentos/ConsultaServiceTest.java",
+        "testes": 11
       },
       {
         "arquivo": "services/pagamentos-service/src/test/java/br/dev/plataforma/pagamentos/CursorTest.java",
@@ -174,20 +206,56 @@
         "testes": 5
       },
       {
+        "arquivo": "services/pagamentos-service/src/test/java/br/dev/plataforma/pagamentos/PagamentoDocumentTest.java",
+        "testes": 8
+      },
+      {
+        "arquivo": "services/pagamentos-service/src/test/java/br/dev/plataforma/pagamentos/PedidoEventosTest.java",
+        "testes": 1
+      },
+      {
+        "arquivo": "services/pagamentos-service/src/test/java/br/dev/plataforma/pagamentos/ViewsTest.java",
+        "testes": 2
+      },
+      {
+        "arquivo": "services/pedidos-service/src/test/java/br/dev/plataforma/pedidos/ApiErrorsTest.java",
+        "testes": 18
+      },
+      {
+        "arquivo": "services/pedidos-service/src/test/java/br/dev/plataforma/pedidos/ConsumidoresTest.java",
+        "testes": 12
+      },
+      {
         "arquivo": "services/pedidos-service/src/test/java/br/dev/plataforma/pedidos/ExpiracaoPedidosTest.java",
-        "testes": 4
+        "testes": 8
+      },
+      {
+        "arquivo": "services/pedidos-service/src/test/java/br/dev/plataforma/pedidos/LinhaDoTempoEnvioTest.java",
+        "testes": 20
       },
       {
         "arquivo": "services/pedidos-service/src/test/java/br/dev/plataforma/pedidos/LinhaDoTempoTest.java",
         "testes": 4
       },
       {
+        "arquivo": "services/pedidos-service/src/test/java/br/dev/plataforma/pedidos/PedidoControllerTest.java",
+        "testes": 12
+      },
+      {
         "arquivo": "services/pedidos-service/src/test/java/br/dev/plataforma/pedidos/PedidoDocumentTest.java",
-        "testes": 2
+        "testes": 13
+      },
+      {
+        "arquivo": "services/pedidos-service/src/test/java/br/dev/plataforma/pedidos/PedidoServiceRegrasTest.java",
+        "testes": 30
       },
       {
         "arquivo": "services/pedidos-service/src/test/java/br/dev/plataforma/pedidos/PedidoServiceTest.java",
         "testes": 6
+      },
+      {
+        "arquivo": "services/pedidos-service/src/test/java/br/dev/plataforma/pedidos/ProdutoLocalTest.java",
+        "testes": 7
       },
       {
         "arquivo": "services/status-service/src/test/java/br/dev/plataforma/status/PlatformStatusTest.java",
@@ -335,7 +403,7 @@
       },
       {
         "arquivo": "frontend/src/qualidade/estrategia.test.ts",
-        "testes": 15
+        "testes": 18
       },
       {
         "arquivo": "frontend/src/utils/demo.test.ts",
@@ -356,8 +424,16 @@
         "testes": 6
       },
       {
+        "arquivo": "services/catalogo-service/src/test/java/br/dev/plataforma/catalogo/ProdutoControllerTest.java",
+        "testes": 8
+      },
+      {
         "arquivo": "services/gateway/src/test/java/br/dev/plataforma/gateway/GatewayTest.java",
         "testes": 22
+      },
+      {
+        "arquivo": "services/pagamentos-service/src/test/java/br/dev/plataforma/pagamentos/PagamentoControllerTest.java",
+        "testes": 6
       },
       {
         "arquivo": "services/status-service/src/test/java/br/dev/plataforma/status/StatusControllerTest.java",
@@ -420,6 +496,10 @@
         "testes": 4
       },
       {
+        "arquivo": "frontend/src/components/qualidade/CoberturaMutacao.test.tsx",
+        "testes": 6
+      },
+      {
         "arquivo": "frontend/src/pages/ArchitecturePage.test.tsx",
         "testes": 2
       },
@@ -478,7 +558,7 @@
         "testes": 12
       },
       {
-        "arquivo": "services/status-service/src/test/java/br/dev/plataforma/status/MongoCheckTest.java",
+        "arquivo": "services/status-service/src/test/java/br/dev/plataforma/status/MongoCheckIT.java",
         "testes": 4
       },
       {

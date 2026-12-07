@@ -51,15 +51,18 @@
       "impacto": 3,
       "mitigacao": "Um pagamento por pedido (consulta antes de cobrar e índice único ux_pedido), IdempotentConsumer por eventId e assinatura Key_Shared com o pedidoId como chave.",
       "niveis": [
+        "unitario",
         "integracao",
         "e2e"
       ],
       "testes": [
+        "services/pagamentos-service/src/test/java/br/dev/plataforma/pagamentos/CobrancaServiceTest.java#cobrancaRepetidaChamaOGatewayUmaVezSo",
+        "services/pagamentos-service/src/test/java/br/dev/plataforma/pagamentos/CobrancaServiceTest.java#cancelamentoAntesDaCobrancaDeixaMarcaQueImpedeACobranca",
         "services/pagamentos-service/src/test/java/br/dev/plataforma/pagamentos/PagamentosServiceIT.java#aprovaUmaVezLancaPartidaDobradaEEstornaNoCancelamento",
         "services/pagamentos-service/src/test/java/br/dev/plataforma/pagamentos/PagamentosServiceIT.java#cancelamentoQueChegaAntesImpedeACobranca",
         ".github/workflows/ci.yml#Saga de pagamento pelo gateway"
       ],
-      "lacuna": "Não há conciliação automática (pedidos pagos = pagamentos capturados) nem teste com o mesmo pedido entregue a duas réplicas ao mesmo tempo; a transação refeita chama o gateway de novo (inofensivo no simulado, falta o unitário que prove uma chamada só).",
+      "lacuna": "Não há conciliação automática (pedidos pagos = pagamentos capturados) nem teste com o mesmo pedido entregue a duas réplicas ao mesmo tempo.",
       "dia": 17
     },
     {
@@ -71,13 +74,14 @@
       "impacto": 3,
       "mitigacao": "Ledger só de inserções, sempre em pares de mesmo valor gravados na mesma transação; índice único ux_lancamento impede lançamento repetido.",
       "niveis": [
+        "unitario",
         "integracao"
       ],
       "testes": [
+        "services/pagamentos-service/src/test/java/br/dev/plataforma/pagamentos/CobrancaServiceTest.java#capturaEEstornoLancamParesDeMesmoValorComSomaZero",
+        "services/pagamentos-service/src/test/java/br/dev/plataforma/pagamentos/CobrancaServiceTest.java#cancelamentoRepetidoNaoEstornaDuasVezes",
         "services/pagamentos-service/src/test/java/br/dev/plataforma/pagamentos/PagamentosServiceIT.java#aprovaUmaVezLancaPartidaDobradaEEstornaNoCancelamento"
-      ],
-      "lacuna": "A regra só é verificada em teste de integração; falta teste unitário que mate mutantes da partida dobrada (soma zero por pedido).",
-      "dia": 13
+      ]
     },
     {
       "id": "R04",
@@ -109,10 +113,13 @@
       "impacto": 2,
       "mitigacao": "IdempotentConsumer por eventId, cópia local com versao (ignora versão menor ou igual) e Key_Shared por agregado.",
       "niveis": [
+        "unitario",
         "integracao"
       ],
       "testes": [
         "libs/platform-spring/src/test/java/br/dev/plataforma/spring/PlatformSpringIT.java#eventSubscriberConsomeComIdempotenciaETentaDeNovoAposFalha",
+        "services/pedidos-service/src/test/java/br/dev/plataforma/pedidos/ProdutoLocalTest.java#produtoAlteradoComVersaoMenorOuIgualEIgnorado",
+        "services/catalogo-service/src/test/java/br/dev/plataforma/catalogo/TenantEventosTest.java#versaoMenorChegandoAtrasadaEIgnorada",
         "services/pedidos-service/src/test/java/br/dev/plataforma/pedidos/PedidosServiceIT.java#produtoInexistenteInativoOuSemPrecoFicaIndisponivel",
         "services/catalogo-service/src/test/java/br/dev/plataforma/catalogo/CatalogoServiceIT.java#limiteDoPlanoVemDoEventoDeTenant"
       ],
@@ -154,6 +161,7 @@
         "e2e"
       ],
       "testes": [
+        "services/pedidos-service/src/test/java/br/dev/plataforma/pedidos/PedidoServiceRegrasTest.java#criarUsaPrecoNomeESkuDaCopiaLocalESomaOTotal",
         "services/pedidos-service/src/test/java/br/dev/plataforma/pedidos/PedidosServiceIT.java#criaComPrecoDoCatalogoPublicaPedidoCriadoERepeteSemDuplicar",
         "services/pedidos-service/src/test/java/br/dev/plataforma/pedidos/PedidosServiceIT.java#produtoInexistenteInativoOuSemPrecoFicaIndisponivel",
         "services/pedidos-service/src/test/java/br/dev/plataforma/pedidos/PedidoServiceTest.java#produtoLocalSoFicaDisponivelComAsDuasMetades",
@@ -174,6 +182,7 @@
         "e2e"
       ],
       "testes": [
+        "services/pedidos-service/src/test/java/br/dev/plataforma/pedidos/PedidoServiceRegrasTest.java#mesmaChaveComOutroCorpoDa409ChaveReutilizada",
         "services/pedidos-service/src/test/java/br/dev/plataforma/pedidos/PedidosServiceIT.java#doisPostsSimultaneosComAMesmaChaveCriamUmPedidoSo",
         "services/pedidos-service/src/test/java/br/dev/plataforma/pedidos/PedidoServiceTest.java#hashDependeDeProdutosQuantidadesEOrdem",
         ".github/workflows/ci.yml#Pedidos pelo gateway"
@@ -193,7 +202,8 @@
       ],
       "testes": [
         "services/pedidos-service/src/test/java/br/dev/plataforma/pedidos/PedidosServiceIT.java#pendenteSemRespostaDoPagamentoExpira",
-        "services/pedidos-service/src/test/java/br/dev/plataforma/pedidos/ExpiracaoPedidosTest.java#tambemBuscaNasDatabasesDedicadasProntasNoContextoDoTenant"
+        "services/pedidos-service/src/test/java/br/dev/plataforma/pedidos/ExpiracaoPedidosTest.java#tambemBuscaNasDatabasesDedicadasProntasNoContextoDoTenant",
+        "services/pedidos-service/src/test/java/br/dev/plataforma/pedidos/PedidoServiceRegrasTest.java#pagamentoAprovadoDePedidoQueJaSaiuDePendenteNaoMudaNada"
       ]
     },
     {
@@ -269,13 +279,16 @@
       "causa": "Cobertura alta com asserções fracas; teste que executa a linha sem conferir o resultado.",
       "probabilidade": 2,
       "impacto": 2,
-      "mitigacao": "Cobertura mínima de 80% por módulo e testes escritos como especificação.",
+      "mitigacao": "Cobertura mínima de 80% por módulo e mutation testing (PIT) no CI com os testes rápidos: mutation score mínimo de 60% em pedidos, pagamentos e catálogo; hook e job do CI que barram código de produção sem teste.",
       "niveis": [
         "unitario"
       ],
-      "testes": [],
-      "lacuna": "Cobertura mede linha executada, não defeito detectado: falta mutation testing (PIT) e auditoria das asserções.",
-      "dia": 13
+      "testes": [
+        ".github/workflows/ci.yml#Mutation testing (PIT)",
+        ".github/workflows/ci.yml#Código de produção do PR vem com teste"
+      ],
+      "lacuna": "platform-spring e tenant-service ainda têm mutation score baixo com os testes rápidos (cerca de 23% e 30%): a regra deles é verificada quase só pelos testes de integração.",
+      "dia": 15
     },
     {
       "id": "R14",
@@ -290,7 +303,7 @@
         "integracao"
       ],
       "testes": [
-        "services/status-service/src/test/java/br/dev/plataforma/status/MongoCheckTest.java",
+        "services/status-service/src/test/java/br/dev/plataforma/status/MongoCheckIT.java",
         "services/status-service/src/test/java/br/dev/plataforma/status/PulsarCheckTest.java",
         "services/pedidos-service/src/test/java/br/dev/plataforma/pedidos/LinhaDoTempoTest.java#foraDoArRespondeIndisponivel"
       ],
@@ -342,7 +355,8 @@
       ],
       "testes": [
         "services/pedidos-service/src/test/java/br/dev/plataforma/pedidos/PedidosServiceIT.java#papeisClienteEIsolamento",
-        "services/pedidos-service/src/test/java/br/dev/plataforma/pedidos/PedidoServiceTest.java#escopoDoCliente"
+        "services/pedidos-service/src/test/java/br/dev/plataforma/pedidos/PedidoServiceTest.java#escopoDoCliente",
+        "services/pedidos-service/src/test/java/br/dev/plataforma/pedidos/PedidoServiceRegrasTest.java#compradorSoBuscaOPedidoDoProprioCliente"
       ],
       "lacuna": "Nenhum teste abre a linha do tempo de um pedido com outro cliente ou outro tenant.",
       "dia": 15
@@ -360,7 +374,8 @@
       ],
       "testes": [
         "services/pagamentos-service/src/test/java/br/dev/plataforma/pagamentos/PagamentosServiceIT.java#aprovaUmaVezLancaPartidaDobradaEEstornaNoCancelamento",
-        "services/pedidos-service/src/test/java/br/dev/plataforma/pedidos/PedidosServiceIT.java#pendenteSemRespostaDoPagamentoExpira"
+        "services/pedidos-service/src/test/java/br/dev/plataforma/pedidos/PedidosServiceIT.java#pendenteSemRespostaDoPagamentoExpira",
+        "services/pedidos-service/src/test/java/br/dev/plataforma/pedidos/PedidoServiceRegrasTest.java#pagamentoAprovadoDePedidoQueJaSaiuDePendenteNaoMudaNada"
       ],
       "lacuna": "Cada lado é testado sozinho; falta o cenário entre os dois serviços, com conciliação no fim.",
       "dia": 17
@@ -506,9 +521,9 @@
       "criterio": "Cobertura e mutação",
       "limite": "≥ 80% de linhas em todo módulo e ≥ 60% de mutation score em Pedidos e Pagamentos",
       "bloqueante": false,
-      "evidencia": "JaCoCo, Vitest e PIT",
+      "evidencia": "JaCoCo, Vitest e PIT (job mutacao do CI; painel na página Qualidade)",
       "dia": 13,
-      "situacao": "parcial",
+      "situacao": "atendido",
       "riscos": [
         "R13"
       ]

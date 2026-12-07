@@ -10,7 +10,7 @@ ferramentas gratuitas.
 
 **Demo:** <https://daniloeng.github.io/plataforma-multitenant/> (frontend em modo demo, API simulada)
 
-## Estado atual: Dia 12 de 22 (fase de QA; MVP1 em `v0.1.0-mvp1`)
+## Estado atual: Dia 13 de 22 (fase de QA; MVP1 em `v0.1.0-mvp1`)
 
 | Componente | Situação |
 |---|---|
@@ -24,7 +24,8 @@ ferramentas gratuitas.
 | Pedidos | ✅ Ativo: `/api/v1/pedidos` com preço da cópia local do catálogo, `Idempotency-Key`, cancelamento e histórico da saga; linha do tempo ao vivo (SSE) em `/api/v1/pedidos/{id}/linha-do-tempo`; tenants Bridge e Silo em database própria (`pedidos_t_<tenant>`), visível em `/api/v1/isolamento/pedidos` |
 | Pagamentos | ✅ Ativo: cobra cada `pedido.criado` num gateway simulado (aprova até R$ 10.000,00), estorna pedidos cancelados, ledger de partida dobrada em `/api/v1/ledger/lancamentos`; Pedidos confirma, cancela recusados e expira PENDENTE após 15 min |
 | Estratégia de testes | ✅ Baseada em risco (ADR-0017): 19 riscos com rastreabilidade até os testes conferida no CI, pirâmide medida por módulo, Definition of Done e 12 critérios go/no-go ([estratégia](docs/qualidade/estrategia-de-testes.md)); página **Qualidade** no frontend |
-| Contratos | 10 eventos Avro, 6 APIs OpenAPI, 17 ADRs ([arquitetura](docs/arquitetura/event-storming.md)) |
+| Qualidade dos testes | ✅ Mutation testing com PIT no CI (ADR-0018): pagamentos 100%, pedidos 91,5% e catálogo 100% com testes rápidos (mínimo 60%); hook do Claude Code e job do CI barram código de produção sem teste; painel de cobertura e mutação na página Qualidade ([auditoria](docs/qualidade/auditoria-testes.md)) |
+| Contratos | 10 eventos Avro, 6 APIs OpenAPI, 18 ADRs ([arquitetura](docs/arquitetura/event-storming.md)) |
 | Cobertura (linhas) | `platform-core` 100% · `contracts` 100% · `platform-spring` 88,3% · `gateway` 92,7% · `catalogo-service` 94,2% · `pedidos-service` 94,0% · `pagamentos-service` 99,1% · `tenant-service` 95,4% · `status-service` 99,0% · frontend 99,75% (mínimo exigido: 80%) |
 
 ## Arquitetura (visão alvo)
@@ -111,7 +112,7 @@ services/status-service/  saúde da plataforma (porta 8090)
 frontend/                 React + Vite + TypeScript, publicado no GitHub Pages
 infra/                    Docker Compose, realm do Keycloak, scripts do Pulsar, seed e observabilidade (Prometheus, alertas, Grafana, Tempo)
 docs/qualidade/           estratégia de testes, riscos, Definition of Done e inventário de testes
-scripts/qualidade/        inventário de testes por nível e validação dos riscos (Python)
+scripts/qualidade/        inventário de testes, validação dos riscos, medições e regra de código sem teste (Python)
 docs/runbooks/            o que fazer quando cada alerta dispara
 docs/dias/                diário detalhado de cada dia
 docs/adr/                 decisões de arquitetura
@@ -124,6 +125,20 @@ CLAUDE.md                 regras e comandos para o Claude Code
 
 Cada dia equivale a ~10 h de trabalho executado pelo Claude Code e revisado pelo Danilo, e termina
 com PR mergeado, tag `dia-NN`, frontend funcionando e esta seção atualizada.
+
+### Dia 13: qualidade dos testes · [detalhes](docs/dias/13.md)
+
+- **Feito:** auditoria dos testes de dev; PIT no CI só com os testes rápidos e mínimo de 60% em
+  pedidos, pagamentos e catálogo; ~230 testes unitários e de componente novos (pagamentos de 13%
+  para 100%, pedidos de 24% para 91,5%, catálogo de 0% para 100%); hook `PreToolUse` e job do CI
+  que barram código de produção sem teste; medições de cobertura e mutação publicadas no Pages
+  depois de cada CI verde; ADR-0018. Painel **Cobertura e mutação** na página Qualidade.
+- **Por quê:** cobertura de 94% a 99% escondia que a regra dos serviços só era conferida pelos
+  testes de integração; o mutation score mostra se algum teste percebe quando o código muda.
+- **Como testar:** `mvn -B -Djacoco.skip=true test-compile org.pitest:pitest-maven:mutationCoverage`
+  e a página `#/qualidade`.
+- **Claude Code:** hook que bloqueia commit sem teste; três subagentes `testador` em paralelo, um
+  por serviço.
 
 ### Dia 12: estratégia de testes · [detalhes](docs/dias/12.md)
 
@@ -321,5 +336,6 @@ com PR mergeado, tag `dia-NN`, frontend funcionando e esta seção atualizada.
 | 10 ✅ | Observabilidade (OpenTelemetry, Prometheus, Grafana) | Saúde por serviço |
 | 11 ✅ | Helm, kind, KEDA, Argo CD; **MVP1** | MVP1 completo |
 | 12 ✅ | Estratégia de testes: plano, riscos, pirâmide e Definition of Done | Página Qualidade |
-| 13 a 17 | Mutação, contratos, isolamento, E2E, consistência de eventos | Painéis de qualidade |
+| 13 ✅ | Auditoria dos testes e mutação (PIT); código sem teste barrado | Cobertura e mutation score |
+| 14 a 17 | Contratos, isolamento, E2E, consistência de eventos | Painéis de qualidade |
 | 18 a 22 | Performance (k6), caos, segurança, pipeline de certificação, **go/no-go v1.0.0** | Painel go/no-go |

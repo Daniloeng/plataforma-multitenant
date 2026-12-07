@@ -42,7 +42,7 @@ PREPARO = re.compile(r"^(Subir|Construir|Carregar|Instalar|Cópias|Lint)|port-fo
 JAVA_TESTE = re.compile(r"@(Test|ParameterizedTest|RepeatedTest|TestFactory)\b")
 JAVA_INTEGRACAO = re.compile(r"@Testcontainers\b|@Container\b")
 JAVA_COMPONENTE = re.compile(
-    r"@SpringBootTest\b|@WebMvcTest\b|@WebFluxTest\b|@DataMongoTest\b|\bMockMvc\b|\bWebTestClient\b"
+    r"@SpringBootTest\b|@WebMvcTest\b|@WebFluxTest\b|@DataMongoTest\b|\bMockMvc\w*|\bWebTestClient\b"
 )
 CONTRATO_NOME = re.compile(r"Contrato|Contract|Compatibility")
 # it( / test( / it.each( (o .each pode quebrar a tabela em várias linhas: conta pelo começo).

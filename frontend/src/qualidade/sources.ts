@@ -5,8 +5,10 @@ import {
   parseDefinitionOfDone,
   parseEstrategia,
   parseInventario,
+  parseMedicoes,
   type Estrategia,
   type Inventario,
+  type Medicoes,
   type SecaoDoD,
 } from './estrategia';
 
@@ -15,6 +17,7 @@ const arquivos = import.meta.glob<string>(
     '../../../docs/qualidade/estrategia.json',
     '../../../docs/qualidade/inventario-testes.json',
     '../../../docs/qualidade/definition-of-done.md',
+    '../../../docs/qualidade/medicoes.json',
   ],
   { query: '?raw', import: 'default', eager: true },
 );
@@ -24,4 +27,5 @@ const ler = (nome: string): string | undefined =>
 
 export const ESTRATEGIA: Estrategia = parseEstrategia(ler('estrategia.json'));
 export const INVENTARIO: Inventario | undefined = parseInventario(ler('inventario-testes.json'));
+export const MEDICOES: Medicoes | undefined = parseMedicoes(ler('medicoes.json'));
 export const DEFINITION_OF_DONE: SecaoDoD[] = parseDefinitionOfDone(ler('definition-of-done.md'));

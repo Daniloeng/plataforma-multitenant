@@ -129,4 +129,79 @@ class ExpiracaoPedidosTest {
 
     assertThat(job.expirarVencidos()).isEqualTo(1);
   }
+
+  @Test
+  void executarSoContaPedidosQueORepositorioRealmenteExpirou() {
+    PedidoDocument expirou = pedido("ped-1");
+    PedidoDocument jaPago = pedido("ped-2");
+    when(mongo.find(any(Query.class), eq(PedidoDocument.class)))
+        .thenReturn(List.of(expirou, jaPago));
+    when(pedidos.expirar("ped-1")).thenReturn(true);
+    when(pedidos.expirar("ped-2")).thenReturn(false);
+
+    assertThat(job.expirarVencidos()).isEqualTo(1);
+    job.executar();
+    verify(pedidos, org.mockito.Mockito.times(2)).expirar("ped-2");
+  }
+
+  @Test
+  void expiraNoTenantDoPedidoSoOsPendentesMaisVelhosQueOPrazo() {
+    PedidoDocument vencido = pedido("p");
+    when(mongo.find(any(Query.class), eq(PedidoDocument.class))).thenReturn(List.of(vencido));
+    List<String> tenants = new java.util.ArrayList<>();
+    when(pedidos.expirar("p"))
+        .thenAnswer(
+            inv -> {
+              tenants.add(TenantContext.require().value());
+              return true;
+            });
+
+    job.expirarVencidos();
+
+    assertThat(tenants).containsExactly("acme");
+    ArgumentCaptor<Query> consulta = ArgumentCaptor.forClass(Query.class);
+    verify(mongo).find(consulta.capture(), eq(PedidoDocument.class));
+    String filtro = consulta.getValue().getQueryObject().toString();
+    assertThat(filtro).contains("status=PENDENTE").contains("2026-11-26T11:45:00Z");
+    assertThat(filtro).doesNotContain("tenantId");
+    assertThat(consulta.getValue().getLimit()).isEqualTo(ExpiracaoPedidos.LOTE);
+  }
+
+  @Test
+  void naDatabasePadraoIgnoraOsTenantsComDatabaseDedicada() {
+    when(provedor.getIfAvailable()).thenReturn(mapa);
+    when(mapa.dedicated()).thenReturn(List.of(dedicado("globex", TenantPlacement.Status.READY)));
+    when(mongo.find(any(Query.class), eq(PedidoDocument.class))).thenReturn(List.of());
+
+    job.expirarVencidos();
+
+    ArgumentCaptor<Query> consultas = ArgumentCaptor.forClass(Query.class);
+    verify(mongo, org.mockito.Mockito.times(2)).find(consultas.capture(), eq(PedidoDocument.class));
+    assertThat(consultas.getAllValues().get(0).getQueryObject().toString())
+        .contains("tenantId")
+        .contains("$nin")
+        .contains("globex");
+    assertThat(consultas.getAllValues().get(1).getQueryObject().toString())
+        .doesNotContain("tenantId");
+  }
+
+  @Test
+  void listaDePedidosComErroTemTeto() {
+    @SuppressWarnings("unchecked")
+    java.util.Set<String> comErro =
+        (java.util.Set<String>)
+            org.springframework.test.util.ReflectionTestUtils.getField(job, "comErro");
+    for (int i = 0; i < ExpiracaoPedidos.MAX_COM_ERRO - 1; i++) {
+      comErro.add("antigo-" + i);
+    }
+    PedidoDocument a = pedido("ped-a");
+    PedidoDocument b = pedido("ped-b");
+    when(mongo.find(any(Query.class), eq(PedidoDocument.class))).thenReturn(List.of(a, b));
+    when(pedidos.expirar(any())).thenThrow(new IllegalStateException("dado quebrado"));
+
+    job.expirarVencidos();
+
+    assertThat(comErro).hasSize(ExpiracaoPedidos.MAX_COM_ERRO).contains("ped-a");
+    assertThat(comErro).doesNotContain("ped-b");
+  }
 }

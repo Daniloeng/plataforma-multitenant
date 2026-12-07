@@ -267,3 +267,98 @@ export function matrizDeRiscos(riscos: readonly Risco[]): Map<string, Risco[]> {
   }
   return matriz;
 }
+
+// --- Medições de cobertura e mutação (Dia 13): docs/qualidade/medicoes.json ---
+
+export interface Sobrevivente {
+  classe: string;
+  metodo: string;
+  linha: number;
+  mutador: string;
+  descricao: string;
+  status: 'SURVIVED' | 'NO_COVERAGE';
+}
+
+export interface Mutacao {
+  /** Mutantes detectados / total, em %. */
+  score: number;
+  /** Detectados / mutantes em código coberto, em %: o quanto os testes conferem o que executam. */
+  forca: number;
+  total: number;
+  mortos: number;
+  sobreviventes: number;
+  semCobertura: number;
+  exemplos: Sobrevivente[];
+}
+
+export interface MedicaoModulo {
+  modulo: string;
+  linhas?: number;
+  ramos?: number;
+  mutacao?: Mutacao;
+}
+
+export interface Medicoes {
+  geradoEm?: string;
+  commit?: string;
+  modulos: MedicaoModulo[];
+}
+
+/** Mutation score mínimo (critério C10) e distância que denuncia cobertura enganosa. */
+export const MUTACAO_MINIMA = 60;
+export const DISTANCIA_ENGANOSA = 30;
+
+function lerMutacao(v: unknown): Mutacao | undefined {
+  if (!isRecord(v)) return undefined;
+  const score = numero(v.score);
+  if (score === undefined) return undefined;
+  const exemplos = (Array.isArray(v.exemplos) ? v.exemplos : []).filter(isRecord).map((e) => ({
+    classe: texto(e.classe),
+    metodo: texto(e.metodo),
+    linha: numero(e.linha) ?? 0,
+    mutador: texto(e.mutador),
+    descricao: texto(e.descricao),
+    status: (e.status === 'NO_COVERAGE' ? 'NO_COVERAGE' : 'SURVIVED') as Sobrevivente['status'],
+  }));
+  return {
+    score,
+    forca: numero(v.forca) ?? score,
+    total: numero(v.total) ?? 0,
+    mortos: numero(v.mortos) ?? 0,
+    sobreviventes: numero(v.sobreviventes) ?? 0,
+    semCobertura: numero(v.semCobertura) ?? 0,
+    exemplos,
+  };
+}
+
+/** Lê medicoes.json (gerado por scripts/qualidade/medicoes.py no CI). */
+export function parseMedicoes(raw: string | undefined): Medicoes | undefined {
+  const json = lerJson(raw, 'medicoes.json', []);
+  if (!isRecord(json) || !Array.isArray(json.modulos)) return undefined;
+  const modulos = json.modulos
+    .filter(isRecord)
+    .filter((m) => texto(m.modulo))
+    .map((m) => {
+      const cobertura = isRecord(m.cobertura) ? m.cobertura : {};
+      return {
+        modulo: texto(m.modulo),
+        linhas: numero(cobertura.linhas),
+        ramos: numero(cobertura.ramos),
+        mutacao: lerMutacao(m.mutacao),
+      };
+    });
+  return {
+    geradoEm: texto(json.geradoEm) || undefined,
+    commit: texto(json.commit) || undefined,
+    modulos,
+  };
+}
+
+/** Cobertura alta com mutação baixa: os testes passam pelas linhas sem conferir o resultado. */
+export function coberturaEnganosa(m: MedicaoModulo): boolean {
+  return (
+    m.linhas !== undefined &&
+    m.mutacao !== undefined &&
+    m.linhas - m.mutacao.score >= DISTANCIA_ENGANOSA
+  );
+}

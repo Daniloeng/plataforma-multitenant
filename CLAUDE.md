@@ -7,7 +7,8 @@ multi-tenant de pedidos B2B + pagamentos em microsserviços. O plano de 22 dias 
 ## Idioma e estilo
 - Textos para pessoas (README, docs, mensagens de commit, PRs, UI) em **português do Brasil**.
 - Código de produção (classes, métodos, campos, variáveis) em inglês; comentários e Javadoc em
-  português. Nos testes, nomes de métodos e variáveis locais podem ficar em português, para o
+  português. Exceção já estabelecida: no frontend e nos scripts de `scripts/qualidade/`, nomes do
+  domínio e da QA podem ficar em português (`useCarrinho`, `parseMedicoes`, `exige_testes.py`). Nos testes, nomes de métodos e variáveis locais podem ficar em português, para o
   teste ler como uma especificação (`rejeitaFormatosInvalidos`).
 - Linguagem do negócio em português nos contratos: eventos (`pedido.criado`), campos de eventos e
   recursos da API (`/api/v1/pedidos`), como no event storming (ADR-0004).
@@ -29,12 +30,12 @@ infra/                    Docker Compose (MongoDB por serviço, Pulsar, Keycloak
 deploy/helm/plataforma/   chart Helm da plataforma inteira (values-kind para o CI, values-homolog para o Argo CD)
 deploy/argocd/            Argo CD: AppProject e app of apps (KEDA e plataforma)
 docs/qualidade/           estratégia de testes (ADR-0017): estrategia.json (riscos, critérios go/no-go), definition-of-done.md, inventario-testes.json (gerado)
-scripts/qualidade/        qualidade.py: inventário de testes por nível e validação da rastreabilidade risco → teste
+scripts/qualidade/        qualidade.py (inventário e rastreabilidade risco → teste), medicoes.py (cobertura + mutação em JSON), exige_testes.py (código sem teste não entra)
 docs/runbooks/            um runbook por alerta (skill runbook)
 docs/dias/NN.md           diário detalhado de cada dia
 docs/adr/                 decisões de arquitetura (ADRs)
 docs/arquitetura/         event storming e diagramas (Mermaid)
-.claude/                  hooks (format, run-tests), subagentes (arquiteto, testador, estrategista-qa) e skills (adr, runbook)
+.claude/                  hooks (format, run-tests, exige-testes), subagentes (arquiteto, testador, estrategista-qa) e skills (adr, runbook)
 ```
 Novos microsserviços entram em `services/<nome>-service` (o `services/gateway` é a exceção: é
 infraestrutura de borda, não um serviço de negócio), como módulo do `pom.xml` raiz, dependem de
@@ -61,6 +62,8 @@ variável `<NOME>_URL` do gateway e do status-service).
 | Token para curl | `curl -s localhost:8180/realms/plataforma/protocol/openid-connect/token -d grant_type=password -d client_id=plataforma-cli -d username=ana -d password=senha123` |
 | Frontend em modo demo | `cd frontend && VITE_DEMO=true npm run dev` |
 | Inventário de testes e rastreabilidade dos riscos | `python3 scripts/qualidade/qualidade.py` (o CI roda com `--check`) |
+| Mutation testing (PIT, só testes rápidos) | `mvn -B -Djacoco.skip=true test-compile org.pitest:pitest-maven:mutationCoverage` (um módulo: `-pl <módulo>`; relatório em `target/pit-reports/index.html`) |
+| Código de produção tem teste? | `python3 scripts/qualidade/exige_testes.py --staged` (ou `--base origin/main`) |
 | Só testes rápidos (sem `*IT`) | `mvn -B -q test -pl <módulo> -am -Dtest='!*IT' -Dsurefire.failIfNoSpecifiedTests=false -Djacoco.skip=true` |
 
 ## Regras do projeto
@@ -121,6 +124,13 @@ variável `<NOME>_URL` do gateway e do status-service).
   atualize o risco. Mudança que cria risco novo vira entrada na matriz, com teste ou lacuna e dia;
   peça a avaliação ao subagente `estrategista-qa`. A Definition of Done está em
   `docs/qualidade/definition-of-done.md`.
+- **Mutação e código sem teste** (ADR-0018): o PIT roda só os testes que não são `*IT` e exige
+  mutation score ≥ 60% em pedidos, pagamentos e catálogo (`pit.limite` no pom do módulo). Regra de
+  negócio precisa de teste rápido; o `*IT` prova a ligação com MongoDB e Pulsar. Mudou código de
+  produção de uma área (módulo Java, frontend, pasta de scripts), mude teste da mesma área: o hook
+  `PreToolUse` (`.claude/hooks/exige-testes.sh`) bloqueia o `git commit` e o CI bloqueia o PR.
+  Exceção só com comentário `sem-teste: <motivo>` no arquivo. Teste que sobe contêiner termina em
+  `IT`.
 - **Decisões**: decisão de arquitetura vira ADR (skill `adr`); peça revisão ao subagente `arquiteto`
   antes de abrir PR que mude contratos ou fronteiras entre serviços.
 - **Custo zero até o Dia 10**: só ferramentas gratuitas; nada de serviços pagos.

@@ -20,7 +20,7 @@ import org.testcontainers.junit.jupiter.Container;
 import org.testcontainers.junit.jupiter.Testcontainers;
 
 @Testcontainers
-class MongoCheckTest {
+class MongoCheckIT {
 
   @Container static final MongoDBContainer MONGO = new MongoDBContainer("mongo:8.0");
 

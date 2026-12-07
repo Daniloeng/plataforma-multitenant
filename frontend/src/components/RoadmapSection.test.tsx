@@ -3,10 +3,10 @@ import { ROADMAP } from '../data/roadmap';
 import { RoadmapSection } from './RoadmapSection';
 
 describe('RoadmapSection', () => {
-  it('lista do status-service à estratégia de testes, todos ativos', () => {
+  it('lista do status-service à qualidade dos testes, todos ativos', () => {
     render(<RoadmapSection />);
     const items = screen.getAllByRole('listitem');
-    expect(items).toHaveLength(11);
+    expect(items).toHaveLength(12);
 
     const status = screen.getByRole('listitem', { name: 'status-service' });
     expect(status).toHaveTextContent('Dia 1');
@@ -73,6 +73,11 @@ describe('RoadmapSection', () => {
     expect(within(estrategia).getByText('Ativo')).toHaveClass('pill--up');
     expect(estrategia).toHaveTextContent('análise de riscos com rastreabilidade até os testes');
     expect(estrategia).toHaveTextContent('critérios go/no-go');
+
+    const mutacao = screen.getByRole('listitem', { name: 'Qualidade dos testes' });
+    expect(mutacao).toHaveTextContent('Dia 13');
+    expect(mutacao).toHaveTextContent('mutation testing (PIT)');
+    expect(mutacao).toHaveTextContent('barra código de produção sem teste');
     expect(screen.queryByText('Planejado')).not.toBeInTheDocument();
   });
 

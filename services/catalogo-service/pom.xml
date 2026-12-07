@@ -15,6 +15,11 @@
   <name>catalogo-service</name>
   <description>Catálogo de produtos e preços por tenant. Publica produto.alterado e preco.alterado pelo outbox; consome tenant.* para o limite do plano.</description>
 
+  <properties>
+    <!-- Mutation score mínimo do PIT (critério C10 da estratégia de testes, ADR-0018). -->
+    <pit.limite>60</pit.limite>
+  </properties>
+
   <dependencies>
     <dependency>
       <groupId>br.dev.plataforma</groupId>
