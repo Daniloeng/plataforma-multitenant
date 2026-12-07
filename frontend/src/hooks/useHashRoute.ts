@@ -1,11 +1,18 @@
 import { useEffect, useState } from 'react';
 
 // Roteamento por hash (#/, #/tenants, #/produtos, #/pedidos, #/pedidos/<id>, #/pagamentos,
-// #/arquitetura e #/conta), sem biblioteca: funciona no GitHub Pages, que não reescreve rotas para
+// #/arquitetura, #/qualidade e #/conta), sem biblioteca: funciona no GitHub Pages, que não reescreve rotas para
 // o index.html.
 
 export type Route =
-  'status' | 'tenants' | 'produtos' | 'pedidos' | 'pagamentos' | 'arquitetura' | 'conta';
+  | 'status'
+  | 'tenants'
+  | 'produtos'
+  | 'pedidos'
+  | 'pagamentos'
+  | 'arquitetura'
+  | 'qualidade'
+  | 'conta';
 
 export const ROUTE_HASH: Record<Route, string> = {
   status: '#/',
@@ -14,6 +21,7 @@ export const ROUTE_HASH: Record<Route, string> = {
   pedidos: '#/pedidos',
   pagamentos: '#/pagamentos',
   arquitetura: '#/arquitetura',
+  qualidade: '#/qualidade',
   conta: '#/conta',
 };
 
@@ -26,6 +34,7 @@ export function parseHash(hash: string): Route {
     path === 'produtos' ||
     path === 'pedidos' ||
     path === 'pagamentos' ||
+    path === 'qualidade' ||
     path === 'conta'
   ) {
     return path;

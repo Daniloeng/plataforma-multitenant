@@ -46,6 +46,31 @@ jobs:
           path: '**/target/site/jacoco/'
           if-no-files-found: ignore
 
+  qualidade:
+    name: Estratégia de testes (rastreabilidade dos riscos e inventário)
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@v4
+      - name: Testes do script de qualidade
+        run: python3 -m unittest discover -s scripts/qualidade -v
+      # Falha se um teste citado num risco sumiu ou se o inventário não foi regerado.
+      - name: Riscos apontam para testes que existem e inventário atualizado
+        run: python3 scripts/qualidade/qualidade.py --check
+      - name: Resumo da pirâmide
+        if: always()
+        run: |
+          python3 - >> "$GITHUB_STEP_SUMMARY" <<'PY'
+          import json
+          inv = json.load(open("docs/qualidade/inventario-testes.json"))
+          print("### Pirâmide de testes")
+          print("| Nível | Testes |")
+          print("|---|---|")
+          for nivel, qtd in inv["niveis"].items():
+              print(f"| {nivel} | {qtd} |")
+          print(f"| **total** | **{inv['total']}** |")
+          PY
+
   frontend:
     name: Frontend (Vitest, cobertura ≥ 80% e build)
     runs-on: ubuntu-latest

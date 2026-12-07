@@ -1901,3 +1901,286 @@ summary:focus-visible {
     margin-left: 0;
   }
 }
+
+/* Página Qualidade (Dia 12) */
+.piramide {
+  display: grid;
+  gap: 10px;
+}
+
+.piramide__niveis {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: grid;
+  gap: 6px;
+}
+
+.piramide__nivel {
+  display: grid;
+  grid-template-columns: 1fr 110px;
+  align-items: center;
+  gap: 10px;
+}
+
+.piramide__barra {
+  justify-self: center;
+  display: flex;
+  justify-content: center;
+  padding: 6px 0;
+  border-radius: 6px;
+  font-weight: 600;
+  color: var(--publish);
+  background: var(--publish-bg);
+}
+
+.piramide__barra--unitario {
+  color: var(--up);
+  background: var(--up-bg);
+}
+
+.piramide__barra--integracao {
+  color: var(--consume);
+  background: var(--consume-bg);
+}
+
+.piramide__barra--e2e {
+  color: var(--demo);
+  background: var(--demo-bg);
+}
+
+.piramide__rotulo {
+  color: var(--muted);
+  font-size: 0.85rem;
+}
+
+.piramide__contrato {
+  margin: 0;
+  display: flex;
+  align-items: center;
+  gap: 6px;
+}
+
+.piramide__e2e {
+  margin-top: 12px;
+}
+
+.piramide__e2e h3 {
+  font-size: 0.95rem;
+  margin: 12px 0 4px;
+}
+
+tr[data-invertida] th[scope='row'] code {
+  color: var(--degraded);
+}
+
+.matriz-riscos {
+  width: 100%;
+  table-layout: fixed;
+  border-collapse: separate;
+  border-spacing: 4px;
+  font-size: 0.85rem;
+}
+
+.matriz-riscos th {
+  color: var(--muted);
+  font-weight: 600;
+  text-align: left;
+}
+
+.matriz-riscos thead th:first-child {
+  width: 22%;
+}
+
+.matriz-riscos__celula {
+  height: 52px;
+  border-radius: 6px;
+  vertical-align: middle;
+  padding: 6px;
+}
+
+.matriz-riscos__celula--alta {
+  background: var(--down-bg);
+}
+
+.matriz-riscos__celula--media {
+  background: var(--degraded-bg);
+}
+
+.matriz-riscos__celula--baixa {
+  background: var(--up-bg);
+}
+
+.matriz-riscos__id {
+  display: inline-block;
+  margin: 2px;
+  padding: 1px 8px;
+  border-radius: 999px;
+  background: var(--surface);
+  border: 1px solid var(--border);
+  font-variant-numeric: tabular-nums;
+  font-weight: 600;
+}
+
+.riscos__filtros {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin: 12px 0;
+}
+
+.riscos {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: grid;
+  gap: 12px;
+}
+
+.risco h3 {
+  margin: 0;
+  font-size: 1rem;
+}
+
+.risco__head {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  align-items: baseline;
+  gap: 8px;
+}
+
+.risco__area {
+  margin: 2px 0 8px;
+  font-size: 0.85rem;
+}
+
+.risco__campos {
+  display: grid;
+  grid-template-columns: max-content 1fr;
+  gap: 4px 12px;
+  margin: 0 0 8px;
+}
+
+.risco__campos dt {
+  color: var(--muted);
+  font-size: 0.85rem;
+}
+
+.risco__campos dd {
+  margin: 0;
+}
+
+.risco__testes code {
+  word-break: break-all;
+}
+
+.risco__lacuna,
+.risco__sem-teste {
+  margin: 8px 0 0;
+  padding: 6px 10px;
+  border-left: 3px solid var(--degraded);
+  background: var(--degraded-bg);
+  border-radius: 4px;
+}
+
+.pill--prioridade-alta {
+  color: var(--down);
+  background: var(--down-bg);
+}
+
+.pill--prioridade-media {
+  color: var(--degraded);
+  background: var(--degraded-bg);
+}
+
+.pill--prioridade-baixa {
+  color: var(--up);
+  background: var(--up-bg);
+}
+
+.tabela-qualidade {
+  width: 100%;
+  border-collapse: collapse;
+  font-size: 0.9rem;
+}
+
+.tabela-qualidade th,
+.tabela-qualidade td {
+  padding: 8px 10px;
+  border-bottom: 1px solid var(--border);
+  text-align: left;
+  vertical-align: top;
+}
+
+.tabela-qualidade thead th {
+  color: var(--muted);
+  font-size: 0.8rem;
+}
+
+.dod {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 320px), 1fr));
+  gap: 12px;
+}
+
+.dod__secao h3 {
+  margin: 0 0 8px;
+  font-size: 1rem;
+}
+
+.dod__itens {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: grid;
+  gap: 6px;
+}
+
+.dod__itens li {
+  display: flex;
+  gap: 6px;
+  align-items: baseline;
+}
+
+.dod__itens .pill {
+  margin-left: auto;
+}
+
+.cronograma {
+  list-style: none;
+  margin: 0;
+  display: grid;
+  gap: 8px;
+}
+
+.cronograma__dia {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 4px 12px;
+  align-items: baseline;
+}
+
+.cronograma__numero {
+  min-width: 56px;
+  color: var(--muted);
+}
+
+.cronograma__dia--atual .cronograma__numero {
+  color: var(--accent);
+  font-weight: 700;
+}
+
+.cronograma__dia--feito {
+  opacity: 0.75;
+}
+
+@media (max-width: 720px) {
+  .piramide__nivel {
+    grid-template-columns: 1fr 84px;
+  }
+
+  .risco__campos {
+    grid-template-columns: 1fr;
+  }
+}

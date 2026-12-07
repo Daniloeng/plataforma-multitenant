@@ -28,11 +28,13 @@ frontend/                 React + Vite + TS; modo demo com MSW (GitHub Pages)
 infra/                    Docker Compose (MongoDB por serviço, Pulsar, Keycloak), keycloak/realm-plataforma.json, seed.sh; observabilidade/ (Prometheus + alertas testados, Grafana, Tempo; perfil observabilidade)
 deploy/helm/plataforma/   chart Helm da plataforma inteira (values-kind para o CI, values-homolog para o Argo CD)
 deploy/argocd/            Argo CD: AppProject e app of apps (KEDA e plataforma)
+docs/qualidade/           estratégia de testes (ADR-0017): estrategia.json (riscos, critérios go/no-go), definition-of-done.md, inventario-testes.json (gerado)
+scripts/qualidade/        qualidade.py: inventário de testes por nível e validação da rastreabilidade risco → teste
 docs/runbooks/            um runbook por alerta (skill runbook)
 docs/dias/NN.md           diário detalhado de cada dia
 docs/adr/                 decisões de arquitetura (ADRs)
 docs/arquitetura/         event storming e diagramas (Mermaid)
-.claude/                  hooks (format, run-tests), subagentes (arquiteto, testador) e skills (adr, runbook)
+.claude/                  hooks (format, run-tests), subagentes (arquiteto, testador, estrategista-qa) e skills (adr, runbook)
 ```
 Novos microsserviços entram em `services/<nome>-service` (o `services/gateway` é a exceção: é
 infraestrutura de borda, não um serviço de negócio), como módulo do `pom.xml` raiz, dependem de
@@ -58,6 +60,7 @@ variável `<NOME>_URL` do gateway e do status-service).
 | Tenants de demonstração | `infra/seed.sh` (Compose de pé) |
 | Token para curl | `curl -s localhost:8180/realms/plataforma/protocol/openid-connect/token -d grant_type=password -d client_id=plataforma-cli -d username=ana -d password=senha123` |
 | Frontend em modo demo | `cd frontend && VITE_DEMO=true npm run dev` |
+| Inventário de testes e rastreabilidade dos riscos | `python3 scripts/qualidade/qualidade.py` (o CI roda com `--check`) |
 | Só testes rápidos (sem `*IT`) | `mvn -B -q test -pl <módulo> -am -Dtest='!*IT' -Dsurefire.failIfNoSpecifiedTests=false -Djacoco.skip=true` |
 
 ## Regras do projeto
@@ -112,6 +115,12 @@ variável `<NOME>_URL` do gateway e do status-service).
   (já é o padrão do `EventSubscriber`); nada de estado em memória que precise de réplica única.
 - **APIs**: contract-first em `libs/contracts/src/main/resources/openapi/`; rotas `/api/v1/`;
   `X-Tenant-Id` obrigatório nas APIs de negócio; erros em Problem Details (RFC 9457).
+- **Estratégia de testes** (ADR-0017): teste que entra ou sai muda o inventário; rode
+  `python3 scripts/qualidade/qualidade.py` no mesmo PR. Risco em `docs/qualidade/estrategia.json`
+  cita testes como `caminho#método` (o CI falha se o método sumir): renomeou um teste citado,
+  atualize o risco. Mudança que cria risco novo vira entrada na matriz, com teste ou lacuna e dia;
+  peça a avaliação ao subagente `estrategista-qa`. A Definition of Done está em
+  `docs/qualidade/definition-of-done.md`.
 - **Decisões**: decisão de arquitetura vira ADR (skill `adr`); peça revisão ao subagente `arquiteto`
   antes de abrir PR que mude contratos ou fronteiras entre serviços.
 - **Custo zero até o Dia 10**: só ferramentas gratuitas; nada de serviços pagos.

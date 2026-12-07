@@ -80,8 +80,15 @@ export const ROADMAP: readonly RoadmapService[] = [
       'Empacota a plataforma num chart Helm testado num cluster kind no CI, escala o pagamentos-service com KEDA pelo backlog do Pulsar e entrega por GitOps com o Argo CD, fechando o MVP1 na versão v0.1.0-mvp1.',
     situation: 'Ativo',
   },
+  {
+    name: 'Estratégia de testes',
+    day: 12,
+    responsibility:
+      'Define a estratégia de testes baseada em risco: análise de riscos com rastreabilidade até os testes, pirâmide medida por módulo, Definition of Done e critérios go/no-go da versão 1.0.0.',
+    situation: 'Ativo',
+  },
 ];
 
-export const CURRENT_DAY = 11;
+export const CURRENT_DAY = 12;
 export const TOTAL_DAYS = 22;
 export const REPOSITORY_URL = 'https://github.com/Daniloeng/plataforma-multitenant';

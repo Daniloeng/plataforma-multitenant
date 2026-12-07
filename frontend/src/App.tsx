@@ -10,6 +10,7 @@ import { ArchitecturePage } from './pages/ArchitecturePage';
 import { PagamentosPage } from './pages/PagamentosPage';
 import { PedidosPage } from './pages/PedidosPage';
 import { ProdutosPage } from './pages/ProdutosPage';
+import { QualidadePage } from './pages/QualidadePage';
 import { StatusPage } from './pages/StatusPage';
 import { TenantsPage } from './pages/TenantsPage';
 import { isDemoMode } from './utils/demo';
@@ -50,6 +51,12 @@ const PAGES: Record<Route, { tab: string; title: string; footer: string }> = {
     title: 'Arquitetura',
     footer: 'Conteúdo gerado em build time a partir de libs/contracts e docs/.',
   },
+  qualidade: {
+    tab: 'Qualidade',
+    title: 'Qualidade',
+    footer:
+      'Estratégia de testes lida em build time de docs/qualidade (riscos, critérios e Definition of Done) e inventário gerado por scripts/qualidade/qualidade.py.',
+  },
   conta: {
     tab: 'Minha conta',
     title: 'Minha conta',
@@ -60,6 +67,7 @@ const PAGES: Record<Route, { tab: string; title: string; footer: string }> = {
 function CurrentPage({ route }: { route: Route }) {
   if (route === 'arquitetura') return <ArchitecturePage />;
   if (route === 'conta') return <AccountPage />;
+  if (route === 'qualidade') return <QualidadePage />;
   if (route === 'produtos') return <ProdutosPage />;
   if (route === 'pedidos') return <PedidosPage />;
   if (route === 'pagamentos') return <PagamentosPage />;

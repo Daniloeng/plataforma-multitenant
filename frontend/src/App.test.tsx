@@ -182,7 +182,7 @@ describe('App', () => {
     await screen.findByTestId('overall-status');
     expect(screen.getByRole('heading', { name: 'Microsserviços' })).toBeVisible();
     expect(screen.getByRole('heading', { name: 'Progresso' })).toBeVisible();
-    expect(screen.getByText('Dia 11 de 22')).toBeVisible();
+    expect(screen.getByText('Dia 12 de 22')).toBeVisible();
   });
 
   it('mostra o selo de demo apenas no modo demo', async () => {
@@ -196,6 +196,23 @@ describe('App', () => {
     render(<App />);
     await screen.findByTestId('overall-status');
     expect(screen.getByText('Modo demo (API simulada)')).toBeVisible();
+  });
+
+  it('abre a página Qualidade com a estratégia de testes do repositório', async () => {
+    const user = userEvent.setup();
+    mockApi(makeStatus());
+    render(<App />);
+    await screen.findByTestId('overall-status');
+    const nav = screen.getByRole('navigation', { name: 'Páginas' });
+    const qualidade = within(nav).getByRole('link', { name: 'Qualidade' });
+    expect(qualidade).toHaveAttribute('href', '#/qualidade');
+
+    await user.click(qualidade);
+    expect(await screen.findByRole('heading', { level: 1, name: 'Qualidade' })).toBeVisible();
+    expect(document.title).toBe('Qualidade');
+    expect(screen.getByRole('heading', { name: 'Análise de riscos' })).toBeVisible();
+    expect(screen.getByRole('listitem', { name: /^R01: Um tenant lê ou altera/ })).toBeVisible();
+    expect(screen.getByText(/lida em build time de docs\/qualidade/)).toBeVisible();
   });
 
   it('navega entre Status e Arquitetura pelas abas (roteamento por hash)', async () => {
@@ -278,6 +295,7 @@ describe('App', () => {
       'Pedidos',
       'Pagamentos',
       'Arquitetura',
+      'Qualidade',
       'Minha conta',
     ]);
     const tenants = within(nav).getByRole('link', { name: 'Tenants' });
