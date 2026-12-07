@@ -10,7 +10,7 @@ ferramentas gratuitas.
 
 **Demo:** <https://daniloeng.github.io/plataforma-multitenant/> (frontend em modo demo, API simulada)
 
-## Estado atual: Dia 11 de 22 (MVP1, `v0.1.0-mvp1`)
+## Estado atual: Dia 12 de 22 (fase de QA; MVP1 em `v0.1.0-mvp1`)
 
 | Componente | Situação |
 |---|---|
@@ -23,7 +23,8 @@ ferramentas gratuitas.
 | Catálogo | ✅ Ativo: produtos e preços por tenant em `/api/v1/produtos`, limite de produtos por plano, publica `produto.alterado` e `preco.alterado` |
 | Pedidos | ✅ Ativo: `/api/v1/pedidos` com preço da cópia local do catálogo, `Idempotency-Key`, cancelamento e histórico da saga; linha do tempo ao vivo (SSE) em `/api/v1/pedidos/{id}/linha-do-tempo`; tenants Bridge e Silo em database própria (`pedidos_t_<tenant>`), visível em `/api/v1/isolamento/pedidos` |
 | Pagamentos | ✅ Ativo: cobra cada `pedido.criado` num gateway simulado (aprova até R$ 10.000,00), estorna pedidos cancelados, ledger de partida dobrada em `/api/v1/ledger/lancamentos`; Pedidos confirma, cancela recusados e expira PENDENTE após 15 min |
-| Contratos | 10 eventos Avro, 6 APIs OpenAPI, 16 ADRs ([arquitetura](docs/arquitetura/event-storming.md)) |
+| Estratégia de testes | ✅ Baseada em risco (ADR-0017): 19 riscos com rastreabilidade até os testes conferida no CI, pirâmide medida por módulo, Definition of Done e 12 critérios go/no-go ([estratégia](docs/qualidade/estrategia-de-testes.md)); página **Qualidade** no frontend |
+| Contratos | 10 eventos Avro, 6 APIs OpenAPI, 17 ADRs ([arquitetura](docs/arquitetura/event-storming.md)) |
 | Cobertura (linhas) | `platform-core` 100% · `contracts` 100% · `platform-spring` 88,3% · `gateway` 92,7% · `catalogo-service` 94,2% · `pedidos-service` 94,0% · `pagamentos-service` 99,1% · `tenant-service` 95,4% · `status-service` 99,0% · frontend 99,75% (mínimo exigido: 80%) |
 
 ## Arquitetura (visão alvo)
@@ -109,18 +110,35 @@ services/pagamentos-service/ cobrança simulada, estorno e ledger (porta 8084, s
 services/status-service/  saúde da plataforma (porta 8090)
 frontend/                 React + Vite + TypeScript, publicado no GitHub Pages
 infra/                    Docker Compose, realm do Keycloak, scripts do Pulsar, seed e observabilidade (Prometheus, alertas, Grafana, Tempo)
+docs/qualidade/           estratégia de testes, riscos, Definition of Done e inventário de testes
+scripts/qualidade/        inventário de testes por nível e validação dos riscos (Python)
 docs/runbooks/            o que fazer quando cada alerta dispara
 docs/dias/                diário detalhado de cada dia
 docs/adr/                 decisões de arquitetura
 docs/arquitetura/         event storming e diagramas
 CLAUDE.md                 regras e comandos para o Claude Code
-.claude/                  hooks, subagentes (arquiteto, testador) e skills (adr, runbook) do Claude Code
+.claude/                  hooks, subagentes (arquiteto, testador, estrategista-qa) e skills (adr, runbook) do Claude Code
 ```
 
 ## Diário de bordo
 
 Cada dia equivale a ~10 h de trabalho executado pelo Claude Code e revisado pelo Danilo, e termina
 com PR mergeado, tag `dia-NN`, frontend funcionando e esta seção atualizada.
+
+### Dia 12: estratégia de testes · [detalhes](docs/dias/12.md)
+
+- **Feito:** plano de testes baseado em risco; análise com 19 riscos (probabilidade × impacto,
+  mitigação, testes que mitigam e lacuna com dia); pirâmide medida por módulo por um script Python
+  que classifica cada teste pelo que ele usa; Definition of Done em quatro níveis; os 12 critérios
+  go/no-go com dia e situação; job `qualidade` no CI que falha se um teste citado sumir; ADR-0017.
+  Página **Qualidade** com pirâmide, matriz de riscos, critérios, Definition of Done e cronograma.
+- **Por quê:** daqui ao Dia 22 o trabalho é QA e termina num go/no-go; cobertura de 80% não diz
+  quais riscos de negócio estão protegidos. A primeira análise achou pirâmide invertida no
+  catalogo-service e no tenant-service.
+- **Como testar:** `python3 scripts/qualidade/qualidade.py --check` e a página
+  `#/qualidade` (também no GitHub Pages).
+- **Claude Code:** subagente novo `estrategista-qa`, que revisou a estratégia antes do PR e achou
+  dois testes citados no risco errado.
 
 ### Dia 11: Kubernetes e MVP1 · [detalhes](docs/dias/11.md)
 
@@ -302,5 +320,6 @@ com PR mergeado, tag `dia-NN`, frontend funcionando e esta seção atualizada.
 | 9 ✅ | Níveis Pool, Bridge e Silo | Selo e promoção de nível |
 | 10 ✅ | Observabilidade (OpenTelemetry, Prometheus, Grafana) | Saúde por serviço |
 | 11 ✅ | Helm, kind, KEDA, Argo CD; **MVP1** | MVP1 completo |
-| 12 a 17 | Estratégia de QA, mutação, contratos, isolamento, E2E, consistência de eventos | Painéis de qualidade |
+| 12 ✅ | Estratégia de testes: plano, riscos, pirâmide e Definition of Done | Página Qualidade |
+| 13 a 17 | Mutação, contratos, isolamento, E2E, consistência de eventos | Painéis de qualidade |
 | 18 a 22 | Performance (k6), caos, segurança, pipeline de certificação, **go/no-go v1.0.0** | Painel go/no-go |

@@ -3,10 +3,10 @@ import { ROADMAP } from '../data/roadmap';
 import { RoadmapSection } from './RoadmapSection';
 
 describe('RoadmapSection', () => {
-  it('lista do status-service ao Kubernetes e MVP1, todos ativos', () => {
+  it('lista do status-service à estratégia de testes, todos ativos', () => {
     render(<RoadmapSection />);
     const items = screen.getAllByRole('listitem');
-    expect(items).toHaveLength(10);
+    expect(items).toHaveLength(11);
 
     const status = screen.getByRole('listitem', { name: 'status-service' });
     expect(status).toHaveTextContent('Dia 1');
@@ -67,6 +67,12 @@ describe('RoadmapSection', () => {
     expect(kubernetes).toHaveTextContent('KEDA pelo backlog do Pulsar');
     expect(kubernetes).toHaveTextContent('Argo CD');
     expect(kubernetes).toHaveTextContent('v0.1.0-mvp1');
+
+    const estrategia = screen.getByRole('listitem', { name: 'Estratégia de testes' });
+    expect(estrategia).toHaveTextContent('Dia 12');
+    expect(within(estrategia).getByText('Ativo')).toHaveClass('pill--up');
+    expect(estrategia).toHaveTextContent('análise de riscos com rastreabilidade até os testes');
+    expect(estrategia).toHaveTextContent('critérios go/no-go');
     expect(screen.queryByText('Planejado')).not.toBeInTheDocument();
   });
 

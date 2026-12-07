@@ -1,0 +1,598 @@
+{
+  "versao": "1.0",
+  "atualizadaEm": "2026-12-07",
+  "escala": {
+    "probabilidade": [
+      "1 rara",
+      "2 possível",
+      "3 provável"
+    ],
+    "impacto": [
+      "1 incômodo",
+      "2 sério",
+      "3 crítico (dinheiro, dado de outro tenant ou plataforma fora)"
+    ],
+    "prioridade": "probabilidade × impacto: 6 a 9 alta, 3 a 4 média, 1 a 2 baixa",
+    "nota": "Probabilidade e impacto medem o risco inerente (antes das mitigações): a prioridade diz quanto teste o risco merece, não quanto falta. O que falta está na lacuna."
+  },
+  "riscos": [
+    {
+      "id": "R01",
+      "titulo": "Um tenant lê ou altera dados de outro",
+      "area": "Multi-tenancy",
+      "causa": "Consulta sem filtro de tenant, cabeçalho X-Tenant-Id forjado ou database errada depois da promoção de nível.",
+      "probabilidade": 2,
+      "impacto": 3,
+      "mitigacao": "Tenant só do gateway (claim tenants), TenantQueries.scoped, TenantGuard, NetworkPolicy e database por tenant em Bridge e Silo.",
+      "niveis": [
+        "unitario",
+        "componente",
+        "integracao",
+        "e2e"
+      ],
+      "testes": [
+        "services/gateway/src/test/java/br/dev/plataforma/gateway/GatewayTest.java#cabecalhosForjadosSaoDescartadosEOGatewayEscreveOsVerificados",
+        "services/gateway/src/test/java/br/dev/plataforma/gateway/GatewayTest.java#tenantDeOutroUsuarioDa403",
+        "libs/platform-spring/src/test/java/br/dev/plataforma/spring/PlatformSpringIT.java#guardaPreencheTenantDoContextoERecusaOutroTenant",
+        "services/catalogo-service/src/test/java/br/dev/plataforma/catalogo/CatalogoServiceIT.java#tenantNaoEnxergaProdutoDeOutro",
+        "services/pedidos-service/src/test/java/br/dev/plataforma/pedidos/PedidosServiceIT.java#papeisClienteEIsolamento",
+        "services/pagamentos-service/src/test/java/br/dev/plataforma/pagamentos/PagamentosServiceIT.java#papeisIsolamentoEPaginacao",
+        ".github/workflows/ci.yml#Fronteira de rede (NetworkPolicy)"
+      ],
+      "lacuna": "Cada serviço testa o próprio isolamento num nível só; falta uma suíte de acesso cruzado parametrizada por serviço e por nível (Pool, Bridge, Silo).",
+      "dia": 15
+    },
+    {
+      "id": "R02",
+      "titulo": "Pedido cobrado duas vezes ou pago sem registro",
+      "area": "Pagamentos",
+      "causa": "Reentrega do pedido.criado, duas réplicas consumindo o mesmo pedido ou falha entre a cobrança e o registro.",
+      "probabilidade": 2,
+      "impacto": 3,
+      "mitigacao": "Um pagamento por pedido (consulta antes de cobrar e índice único ux_pedido), IdempotentConsumer por eventId e assinatura Key_Shared com o pedidoId como chave.",
+      "niveis": [
+        "integracao",
+        "e2e"
+      ],
+      "testes": [
+        "services/pagamentos-service/src/test/java/br/dev/plataforma/pagamentos/PagamentosServiceIT.java#aprovaUmaVezLancaPartidaDobradaEEstornaNoCancelamento",
+        "services/pagamentos-service/src/test/java/br/dev/plataforma/pagamentos/PagamentosServiceIT.java#cancelamentoQueChegaAntesImpedeACobranca",
+        ".github/workflows/ci.yml#Saga de pagamento pelo gateway"
+      ],
+      "lacuna": "Não há conciliação automática (pedidos pagos = pagamentos capturados) nem teste com o mesmo pedido entregue a duas réplicas ao mesmo tempo; a transação refeita chama o gateway de novo (inofensivo no simulado, falta o unitário que prove uma chamada só).",
+      "dia": 17
+    },
+    {
+      "id": "R03",
+      "titulo": "Ledger desbalanceado",
+      "area": "Pagamentos",
+      "causa": "Lançamento de débito sem o crédito correspondente, valor diferente nos dois lados ou estorno aplicado duas vezes.",
+      "probabilidade": 1,
+      "impacto": 3,
+      "mitigacao": "Ledger só de inserções, sempre em pares de mesmo valor gravados na mesma transação; índice único ux_lancamento impede lançamento repetido.",
+      "niveis": [
+        "integracao"
+      ],
+      "testes": [
+        "services/pagamentos-service/src/test/java/br/dev/plataforma/pagamentos/PagamentosServiceIT.java#aprovaUmaVezLancaPartidaDobradaEEstornaNoCancelamento"
+      ],
+      "lacuna": "A regra só é verificada em teste de integração; falta teste unitário que mate mutantes da partida dobrada (soma zero por pedido).",
+      "dia": 13
+    },
+    {
+      "id": "R04",
+      "titulo": "Evento perdido entre o banco e o Pulsar",
+      "area": "Eventos",
+      "causa": "Queda do serviço ou do broker depois do commit e antes da publicação, ou duas réplicas do relay disputando o outbox.",
+      "probabilidade": 2,
+      "impacto": 3,
+      "mitigacao": "Outbox transacional, relay com novas tentativas e lease entre réplicas; alerta de outbox parado.",
+      "niveis": [
+        "integracao",
+        "e2e"
+      ],
+      "testes": [
+        "libs/platform-spring/src/test/java/br/dev/plataforma/spring/PlatformSpringIT.java#rollbackDescartaEstadoEEventoJuntos",
+        "libs/platform-spring/src/test/java/br/dev/plataforma/spring/PlatformSpringIT.java#falhaNaPublicacaoParaOLoteERegistraTentativa",
+        "libs/platform-spring/src/test/java/br/dev/plataforma/spring/PlatformSpringIT.java#leaseDoRelayDeixaUmaReplicaPublicarPorVez",
+        ".github/workflows/ci.yml#Lease do relay com duas réplicas do pedidos-service"
+      ],
+      "lacuna": "Ninguém derruba o broker ou o pod no meio da publicação; a garantia de nenhum evento perdido não foi provada sob falha real.",
+      "dia": 19
+    },
+    {
+      "id": "R05",
+      "titulo": "Evento repetido ou fora de ordem muda o estado errado",
+      "area": "Eventos",
+      "causa": "Entrega at-least-once do Pulsar, reprocessamento da dead letter ou versão antiga chegando depois da nova.",
+      "probabilidade": 3,
+      "impacto": 2,
+      "mitigacao": "IdempotentConsumer por eventId, cópia local com versao (ignora versão menor ou igual) e Key_Shared por agregado.",
+      "niveis": [
+        "integracao"
+      ],
+      "testes": [
+        "libs/platform-spring/src/test/java/br/dev/plataforma/spring/PlatformSpringIT.java#eventSubscriberConsomeComIdempotenciaETentaDeNovoAposFalha",
+        "services/pedidos-service/src/test/java/br/dev/plataforma/pedidos/PedidosServiceIT.java#produtoInexistenteInativoOuSemPrecoFicaIndisponivel",
+        "services/catalogo-service/src/test/java/br/dev/plataforma/catalogo/CatalogoServiceIT.java#limiteDoPlanoVemDoEventoDeTenant"
+      ],
+      "lacuna": "Falta injetar no Pulsar mensagens duplicadas, fora de ordem e da dead letter contra os serviços de pé.",
+      "dia": 17
+    },
+    {
+      "id": "R06",
+      "titulo": "Mudança de contrato quebra outro serviço",
+      "area": "Contratos",
+      "causa": "Campo novo sem default num evento Avro, campo removido de uma API ou o frontend esperando um formato que o serviço não devolve mais.",
+      "probabilidade": 2,
+      "impacto": 3,
+      "mitigacao": "Compatibilidade BACKWARD/FULL dos schemas contra a linha de base, catálogo de eventos validado e regras do OpenAPI testadas.",
+      "niveis": [
+        "contrato"
+      ],
+      "testes": [
+        "libs/contracts/src/test/java/br/dev/plataforma/contracts/BaselineCompatibilityTest.java",
+        "libs/contracts/src/test/java/br/dev/plataforma/contracts/SchemaCompatibilityTest.java",
+        "libs/contracts/src/test/java/br/dev/plataforma/contracts/OpenApiContractsTest.java",
+        "libs/contracts/src/test/java/br/dev/plataforma/contracts/EventCatalogTest.java"
+      ],
+      "lacuna": "Os testes conferem o contrato publicado, não o que cada consumidor realmente usa; falta teste de contrato guiado pelo consumidor (Pact).",
+      "dia": 14
+    },
+    {
+      "id": "R07",
+      "titulo": "Pedido com preço errado",
+      "area": "Pedidos",
+      "causa": "Preço vindo do corpo da requisição, cópia local do catálogo desatualizada ou produto inativo vendido.",
+      "probabilidade": 2,
+      "impacto": 2,
+      "mitigacao": "Preço só da cópia local do catálogo, com versao; produto sem preço ou inativo fica indisponível; contrato OpenAPI sem preço no corpo.",
+      "niveis": [
+        "unitario",
+        "integracao",
+        "contrato",
+        "e2e"
+      ],
+      "testes": [
+        "services/pedidos-service/src/test/java/br/dev/plataforma/pedidos/PedidosServiceIT.java#criaComPrecoDoCatalogoPublicaPedidoCriadoERepeteSemDuplicar",
+        "services/pedidos-service/src/test/java/br/dev/plataforma/pedidos/PedidosServiceIT.java#produtoInexistenteInativoOuSemPrecoFicaIndisponivel",
+        "services/pedidos-service/src/test/java/br/dev/plataforma/pedidos/PedidoServiceTest.java#produtoLocalSoFicaDisponivelComAsDuasMetades",
+        ".github/workflows/ci.yml#Pedidos pelo gateway"
+      ]
+    },
+    {
+      "id": "R08",
+      "titulo": "Pedido repetido pela mesma compra",
+      "area": "Pedidos",
+      "causa": "Cliente reenvia o POST depois de um timeout ou dois cliques simultâneos.",
+      "probabilidade": 3,
+      "impacto": 2,
+      "mitigacao": "Idempotency-Key obrigatória; mesma chave e corpo devolvem o mesmo pedido; índice único resolve a corrida.",
+      "niveis": [
+        "unitario",
+        "integracao",
+        "e2e"
+      ],
+      "testes": [
+        "services/pedidos-service/src/test/java/br/dev/plataforma/pedidos/PedidosServiceIT.java#doisPostsSimultaneosComAMesmaChaveCriamUmPedidoSo",
+        "services/pedidos-service/src/test/java/br/dev/plataforma/pedidos/PedidoServiceTest.java#hashDependeDeProdutosQuantidadesEOrdem",
+        ".github/workflows/ci.yml#Pedidos pelo gateway"
+      ]
+    },
+    {
+      "id": "R09",
+      "titulo": "Pedido preso em PENDENTE",
+      "area": "Saga",
+      "causa": "pagamento.* nunca chega (serviço fora, dead letter) e a saga não termina.",
+      "probabilidade": 2,
+      "impacto": 2,
+      "mitigacao": "Expiração do PENDENTE após 15 minutos, também nas databases dedicadas; linha do tempo mostra o estado.",
+      "niveis": [
+        "unitario",
+        "integracao"
+      ],
+      "testes": [
+        "services/pedidos-service/src/test/java/br/dev/plataforma/pedidos/PedidosServiceIT.java#pendenteSemRespostaDoPagamentoExpira",
+        "services/pedidos-service/src/test/java/br/dev/plataforma/pedidos/ExpiracaoPedidosTest.java#tambemBuscaNasDatabasesDedicadasProntasNoContextoDoTenant"
+      ]
+    },
+    {
+      "id": "R10",
+      "titulo": "Usuário faz o que o papel dele não permite",
+      "area": "Segurança",
+      "causa": "Endpoint de escrita sem caller.requireAnyRole, papel forjado no cabeçalho ou rota nova sem regra no gateway. Impacto crítico porque o ledger e os pagamentos são dados financeiros.",
+      "probabilidade": 2,
+      "impacto": 3,
+      "mitigacao": "Papéis só do token, escritos pelo gateway; requireAnyRole antes de toda escrita; 403 acesso-negado.",
+      "niveis": [
+        "unitario",
+        "componente",
+        "integracao",
+        "e2e"
+      ],
+      "testes": [
+        "libs/platform-spring/src/test/java/br/dev/plataforma/spring/web/CallerTest.java",
+        "services/gateway/src/test/java/br/dev/plataforma/gateway/GatewayTest.java#apiDeTenantsExigePlataformaAdmin",
+        "services/catalogo-service/src/test/java/br/dev/plataforma/catalogo/CatalogoServiceIT.java#compradorSoLeAtivosENaoAltera",
+        "services/pedidos-service/src/test/java/br/dev/plataforma/pedidos/PedidosServiceIT.java#papeisClienteEIsolamento",
+        "services/pagamentos-service/src/test/java/br/dev/plataforma/pagamentos/PagamentosServiceIT.java#papeisIsolamentoEPaginacao",
+        ".github/workflows/ci.yml#Identidade e tenant de ponta a ponta"
+      ],
+      "lacuna": "Não há varredura automática que prove que toda rota de escrita exige papel; a cobertura depende de cada teste lembrar da rota.",
+      "dia": 20
+    },
+    {
+      "id": "R11",
+      "titulo": "Promoção de nível perde ou duplica dados",
+      "area": "Multi-tenancy",
+      "causa": "Escrita durante a cópia, duas réplicas migrando ao mesmo tempo ou falha no meio da migração.",
+      "probabilidade": 1,
+      "impacto": 3,
+      "mitigacao": "Migração com lease, APIs do tenant em 503 durante a cópia e eventos com versão antiga ignorados.",
+      "niveis": [
+        "integracao",
+        "e2e"
+      ],
+      "testes": [
+        "libs/platform-spring/src/test/java/br/dev/plataforma/spring/IsolationIT.java#promocaoPorEventoMigraOsDadosERoteiaParaADatabaseDedicada",
+        "libs/platform-spring/src/test/java/br/dev/plataforma/spring/IsolationIT.java#duranteAMigracaoAsOperacoesDoTenantRecusamEVersaoAntigaEIgnorada",
+        "libs/platform-spring/src/test/java/br/dev/plataforma/spring/IsolationIT.java#quemPerdeOLeaseNaoMarcaNemRenova",
+        "services/pedidos-service/src/test/java/br/dev/plataforma/pedidos/PedidosServiceIT.java#promocaoParaBridgeMoveOsDadosParaADatabaseDoTenantESegueFuncionando",
+        ".github/workflows/ci.yml#Promoção de nível pelo gateway"
+      ],
+      "lacuna": "A promoção é testada de POOL para BRIDGE sem carga; falta promover sob escrita contínua e até SILO.",
+      "dia": 15
+    },
+    {
+      "id": "R12",
+      "titulo": "p99 acima de 3 s ou vizinho barulhento",
+      "area": "Performance",
+      "causa": "Um tenant com muito tráfego consome recursos compartilhados; consultas sem índice; backlog no Pulsar.",
+      "probabilidade": 2,
+      "impacto": 2,
+      "mitigacao": "Rate limit por plano no gateway, KEDA pelo backlog, histogramas de latência por tenant e alertas de SLO.",
+      "niveis": [
+        "componente",
+        "e2e"
+      ],
+      "testes": [
+        "services/gateway/src/test/java/br/dev/plataforma/gateway/GatewayTest.java#limiteDoPlanoDa429ComRetryAfter",
+        ".github/workflows/ci.yml#KEDA escala o pagamentos-service pelo backlog do Pulsar"
+      ],
+      "lacuna": "Nenhuma medição de carga: o p99 real é desconhecido.",
+      "dia": 18
+    },
+    {
+      "id": "R13",
+      "titulo": "Testes passam sem detectar defeitos",
+      "area": "Qualidade dos testes",
+      "causa": "Cobertura alta com asserções fracas; teste que executa a linha sem conferir o resultado.",
+      "probabilidade": 2,
+      "impacto": 2,
+      "mitigacao": "Cobertura mínima de 80% por módulo e testes escritos como especificação.",
+      "niveis": [
+        "unitario"
+      ],
+      "testes": [],
+      "lacuna": "Cobertura mede linha executada, não defeito detectado: falta mutation testing (PIT) e auditoria das asserções.",
+      "dia": 13
+    },
+    {
+      "id": "R14",
+      "titulo": "Queda de MongoDB, Pulsar ou de um pod derruba a plataforma",
+      "area": "Resiliência",
+      "causa": "Dependência fora do ar sem degradação controlada, ou consumidor que não volta sozinho.",
+      "probabilidade": 2,
+      "impacto": 3,
+      "mitigacao": "Detecção: health checks e status agregado, probes do Kubernetes; a linha do tempo responde indisponível em vez de travar. A sobrevivência à queda ainda não é provada.",
+      "niveis": [
+        "unitario",
+        "integracao"
+      ],
+      "testes": [
+        "services/status-service/src/test/java/br/dev/plataforma/status/MongoCheckTest.java",
+        "services/status-service/src/test/java/br/dev/plataforma/status/PulsarCheckTest.java",
+        "services/pedidos-service/src/test/java/br/dev/plataforma/pedidos/LinhaDoTempoTest.java#foraDoArRespondeIndisponivel"
+      ],
+      "lacuna": "Nenhum experimento de caos: a recuperação depois de uma queda real não foi observada.",
+      "dia": 19
+    },
+    {
+      "id": "R15",
+      "titulo": "Vulnerabilidade em dependência ou imagem",
+      "area": "Segurança",
+      "causa": "Biblioteca ou imagem base com CVE conhecida.",
+      "probabilidade": 2,
+      "impacto": 3,
+      "mitigacao": "Versões fixadas, imagens com usuário sem privilégio e raiz somente leitura no Kubernetes.",
+      "niveis": [],
+      "testes": [],
+      "lacuna": "Nenhuma varredura de dependências, imagens ou API em execução.",
+      "dia": 20
+    },
+    {
+      "id": "R16",
+      "titulo": "Demo do GitHub Pages diverge da API real",
+      "area": "Frontend",
+      "causa": "Os mocks do MSW evoluem à mão e podem responder um formato que a API não tem mais.",
+      "probabilidade": 2,
+      "impacto": 1,
+      "mitigacao": "Mocks testados pelos mesmos testes das telas.",
+      "niveis": [
+        "unitario",
+        "componente"
+      ],
+      "testes": [
+        "frontend/src/mocks/handlers.test.ts"
+      ],
+      "lacuna": "Os mocks não são conferidos contra o OpenAPI.",
+      "dia": 14
+    },
+    {
+      "id": "R17",
+      "titulo": "Cliente B2B vê ou cancela pedido de outro cliente do mesmo tenant",
+      "area": "Multi-tenancy",
+      "causa": "Consulta por tenant sem o escopo do cliente (X-Cliente-Id), ou a linha do tempo (SSE) roteada só por tenant e pedido sobre o change stream compartilhado.",
+      "probabilidade": 2,
+      "impacto": 2,
+      "mitigacao": "Escopo do cliente em toda operação de pedidos; cliente vem do token pelo gateway.",
+      "niveis": [
+        "unitario",
+        "integracao"
+      ],
+      "testes": [
+        "services/pedidos-service/src/test/java/br/dev/plataforma/pedidos/PedidosServiceIT.java#papeisClienteEIsolamento",
+        "services/pedidos-service/src/test/java/br/dev/plataforma/pedidos/PedidoServiceTest.java#escopoDoCliente"
+      ],
+      "lacuna": "Nenhum teste abre a linha do tempo de um pedido com outro cliente ou outro tenant.",
+      "dia": 15
+    },
+    {
+      "id": "R18",
+      "titulo": "Pedido expirado ou cancelado com pagamento capturado e sem estorno",
+      "area": "Saga",
+      "causa": "Corrida entre a expiração de 15 min e um pagamento.aprovado atrasado: o pedidos-service ignora o aprovado e depende de o pagamentos-service estornar ao receber pedido.cancelado.",
+      "probabilidade": 2,
+      "impacto": 3,
+      "mitigacao": "Estorno no cancelamento e marca que impede a cobrança quando o cancelamento chega antes.",
+      "niveis": [
+        "integracao"
+      ],
+      "testes": [
+        "services/pagamentos-service/src/test/java/br/dev/plataforma/pagamentos/PagamentosServiceIT.java#aprovaUmaVezLancaPartidaDobradaEEstornaNoCancelamento",
+        "services/pedidos-service/src/test/java/br/dev/plataforma/pedidos/PedidosServiceIT.java#pendenteSemRespostaDoPagamentoExpira"
+      ],
+      "lacuna": "Cada lado é testado sozinho; falta o cenário entre os dois serviços, com conciliação no fim.",
+      "dia": 17
+    },
+    {
+      "id": "R19",
+      "titulo": "Mensagem parada na dead letter vira evento perdido para o negócio",
+      "area": "Eventos",
+      "causa": "Consumidor esgota as tentativas e a mensagem vai para a dead letter, sem reprocessamento.",
+      "probabilidade": 2,
+      "impacto": 2,
+      "mitigacao": "Alerta EventoNoDeadLetter com runbook.",
+      "niveis": [
+        "integracao"
+      ],
+      "testes": [
+        "libs/platform-spring/src/test/java/br/dev/plataforma/spring/PlatformSpringIT.java#eventSubscriberConsomeComIdempotenciaETentaDeNovoAposFalha"
+      ],
+      "lacuna": "O reprocessamento da dead letter não tem procedimento nem teste.",
+      "dia": 17
+    }
+  ],
+  "criterios": [
+    {
+      "id": "C01",
+      "criterio": "Testes automatizados",
+      "limite": "100% dos fluxos críticos passando, sem testes ignorados",
+      "bloqueante": true,
+      "evidencia": "Relatório Allure",
+      "dia": 16,
+      "situacao": "parcial",
+      "riscos": [
+        "R02",
+        "R07",
+        "R08",
+        "R09"
+      ]
+    },
+    {
+      "id": "C02",
+      "criterio": "Defeitos abertos",
+      "limite": "0 bloqueadores ou críticos; altos só com contorno aceito",
+      "bloqueante": true,
+      "evidencia": "Quadro de defeitos (GitHub Issues)",
+      "dia": 21,
+      "situacao": "pendente",
+      "riscos": []
+    },
+    {
+      "id": "C03",
+      "criterio": "Isolamento entre tenants",
+      "limite": "0 vazamentos na suíte de acesso cruzado",
+      "bloqueante": true,
+      "evidencia": "Relatório da suíte multi-tenant",
+      "dia": 15,
+      "situacao": "parcial",
+      "riscos": [
+        "R01",
+        "R11",
+        "R17"
+      ]
+    },
+    {
+      "id": "C04",
+      "criterio": "Contratos",
+      "limite": "Todos verificados; schemas Avro compatíveis",
+      "bloqueante": true,
+      "evidencia": "Pact e compatibilidade de schemas",
+      "dia": 14,
+      "situacao": "parcial",
+      "riscos": [
+        "R06",
+        "R16"
+      ]
+    },
+    {
+      "id": "C05",
+      "criterio": "Integridade financeira",
+      "limite": "Pedidos pagos = pagamentos capturados; 0 eventos perdidos",
+      "bloqueante": true,
+      "evidencia": "Relatório de conciliação pós-teste",
+      "dia": 17,
+      "situacao": "pendente",
+      "riscos": [
+        "R02",
+        "R03",
+        "R04",
+        "R05",
+        "R18",
+        "R19"
+      ]
+    },
+    {
+      "id": "C06",
+      "criterio": "Performance",
+      "limite": "p99 < 3 s e erro < 1% na carga-alvo por 30 min",
+      "bloqueante": true,
+      "evidencia": "Relatório k6 + Grafana",
+      "dia": 18,
+      "situacao": "pendente",
+      "riscos": [
+        "R12"
+      ]
+    },
+    {
+      "id": "C07",
+      "criterio": "Resiliência",
+      "limite": "Recuperação de queda de pod ou broker sem perda de evento",
+      "bloqueante": true,
+      "evidencia": "Relatório dos experimentos de caos",
+      "dia": 19,
+      "situacao": "pendente",
+      "riscos": [
+        "R04",
+        "R14"
+      ]
+    },
+    {
+      "id": "C08",
+      "criterio": "Segurança",
+      "limite": "0 vulnerabilidades críticas; altas só com exceção registrada",
+      "bloqueante": true,
+      "evidencia": "Trivy, análise estática e ZAP",
+      "dia": 20,
+      "situacao": "pendente",
+      "riscos": [
+        "R10",
+        "R15"
+      ]
+    },
+    {
+      "id": "C09",
+      "criterio": "Rollback",
+      "limite": "Rollback ensaiado em homologação em menos de 10 min",
+      "bloqueante": true,
+      "evidencia": "Registro do ensaio",
+      "dia": 21,
+      "situacao": "pendente",
+      "riscos": []
+    },
+    {
+      "id": "C10",
+      "criterio": "Cobertura e mutação",
+      "limite": "≥ 80% de linhas em todo módulo e ≥ 60% de mutation score em Pedidos e Pagamentos",
+      "bloqueante": false,
+      "evidencia": "JaCoCo, Vitest e PIT",
+      "dia": 13,
+      "situacao": "parcial",
+      "riscos": [
+        "R13"
+      ]
+    },
+    {
+      "id": "C11",
+      "criterio": "Performance alvo",
+      "limite": "p99 perto de 200 ms na escrita",
+      "bloqueante": false,
+      "evidencia": "Relatório k6",
+      "dia": 18,
+      "situacao": "pendente",
+      "riscos": [
+        "R12"
+      ]
+    },
+    {
+      "id": "C12",
+      "criterio": "Operabilidade",
+      "limite": "Dashboards, alertas de SLO e runbooks prontos",
+      "bloqueante": false,
+      "evidencia": "Checklist de operação",
+      "dia": 10,
+      "situacao": "atendido",
+      "riscos": [
+        "R14"
+      ]
+    }
+  ],
+  "cronograma": [
+    {
+      "dia": 12,
+      "tema": "Estratégia de testes",
+      "entrega": "Plano, análise de riscos, pirâmide e Definition of Done"
+    },
+    {
+      "dia": 13,
+      "tema": "Qualidade dos testes",
+      "entrega": "Auditoria dos testes de dev e mutation testing (PIT)"
+    },
+    {
+      "dia": 14,
+      "tema": "Contratos",
+      "entrega": "Pact entre serviços e compatibilidade de schemas"
+    },
+    {
+      "dia": 15,
+      "tema": "Isolamento",
+      "entrega": "Integração e componente; suíte de acesso cruzado entre tenants"
+    },
+    {
+      "dia": 16,
+      "tema": "Ponta a ponta",
+      "entrega": "E2E de API e de UI; massa sintética em Python"
+    },
+    {
+      "dia": 17,
+      "tema": "Consistência de eventos",
+      "entrega": "Duplicados, fora de ordem, dead letter e conciliação"
+    },
+    {
+      "dia": 18,
+      "tema": "Performance",
+      "entrega": "k6: carga, vizinho barulhento e soak"
+    },
+    {
+      "dia": 19,
+      "tema": "Resiliência",
+      "entrega": "Caos: queda de pod, broker e MongoDB"
+    },
+    {
+      "dia": 20,
+      "tema": "Segurança",
+      "entrega": "Dependências, imagens, código e API em execução"
+    },
+    {
+      "dia": 21,
+      "tema": "Certificação",
+      "entrega": "Pipeline de certificação, relatório do release candidate e ensaio de rollback"
+    },
+    {
+      "dia": 22,
+      "tema": "Go/no-go",
+      "entrega": "Reunião de decisão e versão 1.0.0"
+    }
+  ]
+}

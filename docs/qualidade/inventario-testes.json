@@ -1,0 +1,605 @@
+{
+  "descricao": "Gerado por scripts/qualidade/qualidade.py; não edite à mão.",
+  "total": 841,
+  "niveis": {
+    "unitario": 487,
+    "componente": 239,
+    "integracao": 65,
+    "contrato": 35,
+    "e2e": 15
+  },
+  "modulos": [
+    {
+      "modulo": "frontend",
+      "unitario": 363,
+      "componente": 210,
+      "integracao": 0,
+      "contrato": 0
+    },
+    {
+      "modulo": "libs/contracts",
+      "unitario": 0,
+      "componente": 0,
+      "integracao": 0,
+      "contrato": 34
+    },
+    {
+      "modulo": "libs/platform-core",
+      "unitario": 13,
+      "componente": 0,
+      "integracao": 0,
+      "contrato": 0
+    },
+    {
+      "modulo": "libs/platform-spring",
+      "unitario": 30,
+      "componente": 6,
+      "integracao": 24,
+      "contrato": 0
+    },
+    {
+      "modulo": "services/catalogo-service",
+      "unitario": 0,
+      "componente": 0,
+      "integracao": 7,
+      "contrato": 0
+    },
+    {
+      "modulo": "services/gateway",
+      "unitario": 11,
+      "componente": 22,
+      "integracao": 1,
+      "contrato": 0
+    },
+    {
+      "modulo": "services/pagamentos-service",
+      "unitario": 8,
+      "componente": 0,
+      "integracao": 4,
+      "contrato": 0
+    },
+    {
+      "modulo": "services/pedidos-service",
+      "unitario": 16,
+      "componente": 0,
+      "integracao": 12,
+      "contrato": 0
+    },
+    {
+      "modulo": "services/status-service",
+      "unitario": 38,
+      "componente": 1,
+      "integracao": 6,
+      "contrato": 1
+    },
+    {
+      "modulo": "services/tenant-service",
+      "unitario": 8,
+      "componente": 0,
+      "integracao": 11,
+      "contrato": 0
+    }
+  ],
+  "e2e": [
+    {
+      "job": "compose",
+      "passos": [
+        "Conferir /api/status pelo gateway",
+        "Conferir namespaces Pulsar",
+        "Serviços não ficam expostos fora do gateway",
+        "Sem token, a API responde 401",
+        "Criar tenants pelo gateway (seed) e conferir tenant.criado no Pulsar",
+        "Identidade e tenant de ponta a ponta (Keycloak → gateway → serviços)",
+        "Catálogo pelo gateway (produtos por tenant, papéis e limite do plano)",
+        "Pedidos pelo gateway (preço do catálogo, idempotência e papéis)",
+        "Saga de pagamento pelo gateway (aprova, recusa acima do limite e estorna)",
+        "Promoção de nível pelo gateway (POOL → BRIDGE, database e namespace próprios)",
+        "Observabilidade (alertas testados, métricas, Prometheus, Grafana e trace entre serviços)"
+      ]
+    },
+    {
+      "job": "kubernetes",
+      "passos": [
+        "helm test (status UP pelo gateway, rodando no Kubernetes)",
+        "Fronteira de rede (NetworkPolicy)",
+        "Lease do relay com duas réplicas do pedidos-service",
+        "KEDA escala o pagamentos-service pelo backlog do Pulsar"
+      ]
+    }
+  ],
+  "arquivos": {
+    "unitario": [
+      {
+        "arquivo": "libs/platform-core/src/test/java/br/dev/plataforma/core/IsolationLevelTest.java",
+        "testes": 6
+      },
+      {
+        "arquivo": "libs/platform-core/src/test/java/br/dev/plataforma/core/TenantIdTest.java",
+        "testes": 7
+      },
+      {
+        "arquivo": "libs/platform-spring/src/test/java/br/dev/plataforma/spring/AvroCodecTest.java",
+        "testes": 2
+      },
+      {
+        "arquivo": "libs/platform-spring/src/test/java/br/dev/plataforma/spring/EventDecoderTest.java",
+        "testes": 4
+      },
+      {
+        "arquivo": "libs/platform-spring/src/test/java/br/dev/plataforma/spring/OutboxPropsTest.java",
+        "testes": 4
+      },
+      {
+        "arquivo": "libs/platform-spring/src/test/java/br/dev/plataforma/spring/TenantContextTest.java",
+        "testes": 6
+      },
+      {
+        "arquivo": "libs/platform-spring/src/test/java/br/dev/plataforma/spring/events/TenantLanesTest.java",
+        "testes": 2
+      },
+      {
+        "arquivo": "libs/platform-spring/src/test/java/br/dev/plataforma/spring/isolation/TenantPlacementsTest.java",
+        "testes": 1
+      },
+      {
+        "arquivo": "libs/platform-spring/src/test/java/br/dev/plataforma/spring/observability/ObservabilidadeTest.java",
+        "testes": 6
+      },
+      {
+        "arquivo": "libs/platform-spring/src/test/java/br/dev/plataforma/spring/web/CallerTest.java",
+        "testes": 5
+      },
+      {
+        "arquivo": "services/gateway/src/test/java/br/dev/plataforma/gateway/PortaDeGestaoTest.java",
+        "testes": 1
+      },
+      {
+        "arquivo": "services/gateway/src/test/java/br/dev/plataforma/gateway/ProblemErrorHandlerTest.java",
+        "testes": 5
+      },
+      {
+        "arquivo": "services/gateway/src/test/java/br/dev/plataforma/gateway/TenantCatalogLoaderTest.java",
+        "testes": 5
+      },
+      {
+        "arquivo": "services/pagamentos-service/src/test/java/br/dev/plataforma/pagamentos/CursorTest.java",
+        "testes": 2
+      },
+      {
+        "arquivo": "services/pagamentos-service/src/test/java/br/dev/plataforma/pagamentos/EscalaKedaTest.java",
+        "testes": 1
+      },
+      {
+        "arquivo": "services/pagamentos-service/src/test/java/br/dev/plataforma/pagamentos/GatewaySimuladoTest.java",
+        "testes": 5
+      },
+      {
+        "arquivo": "services/pedidos-service/src/test/java/br/dev/plataforma/pedidos/ExpiracaoPedidosTest.java",
+        "testes": 4
+      },
+      {
+        "arquivo": "services/pedidos-service/src/test/java/br/dev/plataforma/pedidos/LinhaDoTempoTest.java",
+        "testes": 4
+      },
+      {
+        "arquivo": "services/pedidos-service/src/test/java/br/dev/plataforma/pedidos/PedidoDocumentTest.java",
+        "testes": 2
+      },
+      {
+        "arquivo": "services/pedidos-service/src/test/java/br/dev/plataforma/pedidos/PedidoServiceTest.java",
+        "testes": 6
+      },
+      {
+        "arquivo": "services/status-service/src/test/java/br/dev/plataforma/status/PlatformStatusTest.java",
+        "testes": 4
+      },
+      {
+        "arquivo": "services/status-service/src/test/java/br/dev/plataforma/status/PrometheusTextTest.java",
+        "testes": 5
+      },
+      {
+        "arquivo": "services/status-service/src/test/java/br/dev/plataforma/status/PulsarCheckTest.java",
+        "testes": 6
+      },
+      {
+        "arquivo": "services/status-service/src/test/java/br/dev/plataforma/status/RuntimeInfoTest.java",
+        "testes": 4
+      },
+      {
+        "arquivo": "services/status-service/src/test/java/br/dev/plataforma/status/ServiceCheckTest.java",
+        "testes": 12
+      },
+      {
+        "arquivo": "services/status-service/src/test/java/br/dev/plataforma/status/StatusServiceTest.java",
+        "testes": 7
+      },
+      {
+        "arquivo": "services/tenant-service/src/test/java/br/dev/plataforma/tenants/ApiErrorsTest.java",
+        "testes": 3
+      },
+      {
+        "arquivo": "services/tenant-service/src/test/java/br/dev/plataforma/tenants/TenantDocumentTest.java",
+        "testes": 5
+      },
+      {
+        "arquivo": "frontend/src/api/catalogo.test.ts",
+        "testes": 15
+      },
+      {
+        "arquivo": "frontend/src/api/http.test.ts",
+        "testes": 14
+      },
+      {
+        "arquivo": "frontend/src/api/isolamento.test.ts",
+        "testes": 7
+      },
+      {
+        "arquivo": "frontend/src/api/me.test.ts",
+        "testes": 9
+      },
+      {
+        "arquivo": "frontend/src/api/pagamentos.test.ts",
+        "testes": 11
+      },
+      {
+        "arquivo": "frontend/src/api/pedidos.test.ts",
+        "testes": 25
+      },
+      {
+        "arquivo": "frontend/src/api/sse.test.ts",
+        "testes": 13
+      },
+      {
+        "arquivo": "frontend/src/api/status.test.ts",
+        "testes": 14
+      },
+      {
+        "arquivo": "frontend/src/api/tenants.test.ts",
+        "testes": 19
+      },
+      {
+        "arquivo": "frontend/src/architecture/catalog.test.ts",
+        "testes": 10
+      },
+      {
+        "arquivo": "frontend/src/architecture/docs.test.ts",
+        "testes": 8
+      },
+      {
+        "arquivo": "frontend/src/architecture/mermaid.test.ts",
+        "testes": 4
+      },
+      {
+        "arquivo": "frontend/src/auth/demo.test.ts",
+        "testes": 4
+      },
+      {
+        "arquivo": "frontend/src/auth/oidc.test.ts",
+        "testes": 13
+      },
+      {
+        "arquivo": "frontend/src/hooks/useCarrinho.test.ts",
+        "testes": 7
+      },
+      {
+        "arquivo": "frontend/src/hooks/useEnviarPedido.test.ts",
+        "testes": 4
+      },
+      {
+        "arquivo": "frontend/src/hooks/useHashRoute.test.ts",
+        "testes": 5
+      },
+      {
+        "arquivo": "frontend/src/hooks/usePedidoAoVivo.test.ts",
+        "testes": 13
+      },
+      {
+        "arquivo": "frontend/src/hooks/usePlatformStatus.test.ts",
+        "testes": 5
+      },
+      {
+        "arquivo": "frontend/src/hooks/useProdutos.test.ts",
+        "testes": 3
+      },
+      {
+        "arquivo": "frontend/src/hooks/useTenants.test.ts",
+        "testes": 3
+      },
+      {
+        "arquivo": "frontend/src/mocks/catalogo.test.ts",
+        "testes": 19
+      },
+      {
+        "arquivo": "frontend/src/mocks/gateway.test.ts",
+        "testes": 10
+      },
+      {
+        "arquivo": "frontend/src/mocks/handlers.test.ts",
+        "testes": 8
+      },
+      {
+        "arquivo": "frontend/src/mocks/isolamento.test.ts",
+        "testes": 11
+      },
+      {
+        "arquivo": "frontend/src/mocks/pagamentos.test.ts",
+        "testes": 16
+      },
+      {
+        "arquivo": "frontend/src/mocks/pedidos.test.ts",
+        "testes": 43
+      },
+      {
+        "arquivo": "frontend/src/mocks/tenants.test.ts",
+        "testes": 16
+      },
+      {
+        "arquivo": "frontend/src/qualidade/estrategia.test.ts",
+        "testes": 15
+      },
+      {
+        "arquivo": "frontend/src/utils/demo.test.ts",
+        "testes": 2
+      },
+      {
+        "arquivo": "frontend/src/utils/format.test.ts",
+        "testes": 4
+      },
+      {
+        "arquivo": "frontend/src/utils/metricas.test.ts",
+        "testes": 13
+      }
+    ],
+    "componente": [
+      {
+        "arquivo": "libs/platform-spring/src/test/java/br/dev/plataforma/spring/TenantContextFilterTest.java",
+        "testes": 6
+      },
+      {
+        "arquivo": "services/gateway/src/test/java/br/dev/plataforma/gateway/GatewayTest.java",
+        "testes": 22
+      },
+      {
+        "arquivo": "services/status-service/src/test/java/br/dev/plataforma/status/StatusControllerTest.java",
+        "testes": 1
+      },
+      {
+        "arquivo": "frontend/src/App.session.test.tsx",
+        "testes": 15
+      },
+      {
+        "arquivo": "frontend/src/App.test.tsx",
+        "testes": 19
+      },
+      {
+        "arquivo": "frontend/src/auth/AuthProvider.test.tsx",
+        "testes": 10
+      },
+      {
+        "arquivo": "frontend/src/components/AlertasPanel.test.tsx",
+        "testes": 2
+      },
+      {
+        "arquivo": "frontend/src/components/AmbienteExecucao.test.tsx",
+        "testes": 5
+      },
+      {
+        "arquivo": "frontend/src/components/DemoBadge.test.tsx",
+        "testes": 2
+      },
+      {
+        "arquivo": "frontend/src/components/MetricasServico.test.tsx",
+        "testes": 7
+      },
+      {
+        "arquivo": "frontend/src/components/ProgressSection.test.tsx",
+        "testes": 2
+      },
+      {
+        "arquivo": "frontend/src/components/RoadmapSection.test.tsx",
+        "testes": 3
+      },
+      {
+        "arquivo": "frontend/src/components/architecture/AdrSection.test.tsx",
+        "testes": 4
+      },
+      {
+        "arquivo": "frontend/src/components/architecture/DiagramsSection.test.tsx",
+        "testes": 6
+      },
+      {
+        "arquivo": "frontend/src/components/architecture/EventCatalog.test.tsx",
+        "testes": 4
+      },
+      {
+        "arquivo": "frontend/src/components/architecture/EventMatrix.test.tsx",
+        "testes": 2
+      },
+      {
+        "arquivo": "frontend/src/components/pedidos/LinhaDoTempo.test.tsx",
+        "testes": 4
+      },
+      {
+        "arquivo": "frontend/src/pages/ArchitecturePage.test.tsx",
+        "testes": 2
+      },
+      {
+        "arquivo": "frontend/src/pages/Carrinho.test.tsx",
+        "testes": 14
+      },
+      {
+        "arquivo": "frontend/src/pages/Isolamento.test.tsx",
+        "testes": 10
+      },
+      {
+        "arquivo": "frontend/src/pages/PagamentosPage.test.tsx",
+        "testes": 12
+      },
+      {
+        "arquivo": "frontend/src/pages/PedidosPage.test.tsx",
+        "testes": 35
+      },
+      {
+        "arquivo": "frontend/src/pages/ProdutosPage.test.tsx",
+        "testes": 22
+      },
+      {
+        "arquivo": "frontend/src/pages/QualidadePage.test.tsx",
+        "testes": 8
+      },
+      {
+        "arquivo": "frontend/src/pages/TenantsPage.test.tsx",
+        "testes": 22
+      }
+    ],
+    "integracao": [
+      {
+        "arquivo": "libs/platform-spring/src/test/java/br/dev/plataforma/spring/IsolationIT.java",
+        "testes": 6
+      },
+      {
+        "arquivo": "libs/platform-spring/src/test/java/br/dev/plataforma/spring/PlatformSpringIT.java",
+        "testes": 18
+      },
+      {
+        "arquivo": "services/catalogo-service/src/test/java/br/dev/plataforma/catalogo/CatalogoServiceIT.java",
+        "testes": 7
+      },
+      {
+        "arquivo": "services/gateway/src/test/java/br/dev/plataforma/gateway/GatewayKeycloakIT.java",
+        "testes": 1
+      },
+      {
+        "arquivo": "services/pagamentos-service/src/test/java/br/dev/plataforma/pagamentos/PagamentosServiceIT.java",
+        "testes": 4
+      },
+      {
+        "arquivo": "services/pedidos-service/src/test/java/br/dev/plataforma/pedidos/PedidosServiceIT.java",
+        "testes": 12
+      },
+      {
+        "arquivo": "services/status-service/src/test/java/br/dev/plataforma/status/MongoCheckTest.java",
+        "testes": 4
+      },
+      {
+        "arquivo": "services/status-service/src/test/java/br/dev/plataforma/status/StatusServiceApplicationIT.java",
+        "testes": 2
+      },
+      {
+        "arquivo": "services/tenant-service/src/test/java/br/dev/plataforma/tenants/TenantServiceIT.java",
+        "testes": 11
+      }
+    ],
+    "contrato": [
+      {
+        "arquivo": "libs/contracts/src/test/java/br/dev/plataforma/contracts/AvroTrustTest.java",
+        "testes": 1
+      },
+      {
+        "arquivo": "libs/contracts/src/test/java/br/dev/plataforma/contracts/BaselineCompatibilityTest.java",
+        "testes": 1
+      },
+      {
+        "arquivo": "libs/contracts/src/test/java/br/dev/plataforma/contracts/EventCatalogTest.java",
+        "testes": 10
+      },
+      {
+        "arquivo": "libs/contracts/src/test/java/br/dev/plataforma/contracts/EventContractTest.java",
+        "testes": 5
+      },
+      {
+        "arquivo": "libs/contracts/src/test/java/br/dev/plataforma/contracts/OpenApiContractsTest.java",
+        "testes": 6
+      },
+      {
+        "arquivo": "libs/contracts/src/test/java/br/dev/plataforma/contracts/SchemaCompatibilityTest.java",
+        "testes": 9
+      },
+      {
+        "arquivo": "libs/contracts/src/test/java/br/dev/plataforma/contracts/SerializationTest.java",
+        "testes": 2
+      },
+      {
+        "arquivo": "services/status-service/src/test/java/br/dev/plataforma/status/ContratoStatusTest.java",
+        "testes": 1
+      }
+    ],
+    "e2e": [
+      {
+        "arquivo": ".github/workflows/ci.yml#compose",
+        "testes": 1,
+        "passo": "Conferir /api/status pelo gateway"
+      },
+      {
+        "arquivo": ".github/workflows/ci.yml#compose",
+        "testes": 1,
+        "passo": "Conferir namespaces Pulsar"
+      },
+      {
+        "arquivo": ".github/workflows/ci.yml#compose",
+        "testes": 1,
+        "passo": "Serviços não ficam expostos fora do gateway"
+      },
+      {
+        "arquivo": ".github/workflows/ci.yml#compose",
+        "testes": 1,
+        "passo": "Sem token, a API responde 401"
+      },
+      {
+        "arquivo": ".github/workflows/ci.yml#compose",
+        "testes": 1,
+        "passo": "Criar tenants pelo gateway (seed) e conferir tenant.criado no Pulsar"
+      },
+      {
+        "arquivo": ".github/workflows/ci.yml#compose",
+        "testes": 1,
+        "passo": "Identidade e tenant de ponta a ponta (Keycloak → gateway → serviços)"
+      },
+      {
+        "arquivo": ".github/workflows/ci.yml#compose",
+        "testes": 1,
+        "passo": "Catálogo pelo gateway (produtos por tenant, papéis e limite do plano)"
+      },
+      {
+        "arquivo": ".github/workflows/ci.yml#compose",
+        "testes": 1,
+        "passo": "Pedidos pelo gateway (preço do catálogo, idempotência e papéis)"
+      },
+      {
+        "arquivo": ".github/workflows/ci.yml#compose",
+        "testes": 1,
+        "passo": "Saga de pagamento pelo gateway (aprova, recusa acima do limite e estorna)"
+      },
+      {
+        "arquivo": ".github/workflows/ci.yml#compose",
+        "testes": 1,
+        "passo": "Promoção de nível pelo gateway (POOL → BRIDGE, database e namespace próprios)"
+      },
+      {
+        "arquivo": ".github/workflows/ci.yml#compose",
+        "testes": 1,
+        "passo": "Observabilidade (alertas testados, métricas, Prometheus, Grafana e trace entre serviços)"
+      },
+      {
+        "arquivo": ".github/workflows/ci.yml#kubernetes",
+        "testes": 1,
+        "passo": "helm test (status UP pelo gateway, rodando no Kubernetes)"
+      },
+      {
+        "arquivo": ".github/workflows/ci.yml#kubernetes",
+        "testes": 1,
+        "passo": "Fronteira de rede (NetworkPolicy)"
+      },
+      {
+        "arquivo": ".github/workflows/ci.yml#kubernetes",
+        "testes": 1,
+        "passo": "Lease do relay com duas réplicas do pedidos-service"
+      },
+      {
+        "arquivo": ".github/workflows/ci.yml#kubernetes",
+        "testes": 1,
+        "passo": "KEDA escala o pagamentos-service pelo backlog do Pulsar"
+      }
+    ]
+  }
+}

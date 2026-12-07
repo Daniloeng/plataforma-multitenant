@@ -31,3 +31,6 @@ target/
 /status-metricas.json
 /traces.json
 /trace.json
+
+# Python
+__pycache__/

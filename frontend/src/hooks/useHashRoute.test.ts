@@ -20,6 +20,8 @@ describe('useHashRoute', () => {
     ['#/Pedidos/', 'pedidos'],
     ['#/pagamentos', 'pagamentos'],
     ['#/Pagamentos/', 'pagamentos'],
+    ['#/qualidade', 'qualidade'],
+    ['#/Qualidade/', 'qualidade'],
     ['#/outra', 'status'],
   ])('%s → %s', (hash, route) => {
     expect(parseHash(hash)).toBe(route);
