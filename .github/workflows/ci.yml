@@ -52,8 +52,16 @@ jobs:
     timeout-minutes: 5
     steps:
       - uses: actions/checkout@v4
-      - name: Testes do script de qualidade
+        with:
+          fetch-depth: 0
+      - name: Testes dos scripts de qualidade
         run: python3 -m unittest discover -s scripts/qualidade -v
+      # A mesma regra do hook do Claude Code, sobre o PR inteiro.
+      - name: Código de produção do PR vem com teste
+        if: github.event_name == 'pull_request'
+        env:
+          BASE: ${{ github.event.pull_request.base.sha }}
+        run: python3 scripts/qualidade/exige_testes.py --base "$BASE"
       # Falha se um teste citado num risco sumiu ou se o inventário não foi regerado.
       - name: Riscos apontam para testes que existem e inventário atualizado
         run: python3 scripts/qualidade/qualidade.py --check
@@ -98,10 +106,83 @@ jobs:
             for (const k of ["lines", "statements", "functions", "branches"]) l.push(`| ${k} | ${s[k].pct}% |`);
             console.log(l.join("\n"));
           ' >> "$GITHUB_STEP_SUMMARY"
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: cobertura-frontend
+          path: frontend/coverage/coverage-summary.json
+          if-no-files-found: ignore
       - run: npm run build
         env:
           VITE_DEMO: 'true'
           VITE_BASE: /plataforma-multitenant/
+
+  mutacao:
+    name: Mutação (PIT, mutation score ≥ 60% em pedidos, pagamentos e catálogo)
+    runs-on: ubuntu-latest
+    timeout-minutes: 25
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: '21'
+          cache: maven
+      # Só testes que não são *IT (ADR-0018). O limite vem de pit.limite em cada módulo.
+      - name: Mutation testing (PIT)
+        run: mvn -B -Djacoco.skip=true -Dspotless.check.skip=true test-compile org.pitest:pitest-maven:mutationCoverage
+      - name: Resumo da mutação
+        if: always()
+        run: |
+          python3 scripts/qualidade/medicoes.py --saida medicoes.json > /dev/null || exit 0
+          python3 - >> "$GITHUB_STEP_SUMMARY" <<'PY'
+          import json
+          m = json.load(open("medicoes.json"))
+          print("### Mutation score (PIT)")
+          print("| Módulo | Score | Força dos testes | Sobreviventes | Sem cobertura |")
+          print("|---|---|---|---|---|")
+          for x in m["modulos"]:
+              if "mutacao" in x:
+                  t = x["mutacao"]
+                  print(f"| {x['modulo']} | {t['score']}% | {t['forca']}% | {t['sobreviventes']} | {t['semCobertura']} |")
+          PY
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: mutacao
+          path: '**/target/pit-reports/'
+          if-no-files-found: ignore
+
+  medicoes:
+    name: Medições de qualidade (cobertura e mutação por módulo)
+    needs: [backend, frontend, mutacao]
+    if: ${{ !cancelled() }}
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/download-artifact@v4
+        with:
+          pattern: '{cobertura-backend,cobertura-frontend,mutacao}'
+          path: relatorios
+      # Cada artefato vem na sua pasta; o script espera a estrutura do repositório.
+      - name: Montar os relatórios na árvore do repositório
+        run: |
+          cp -r relatorios/cobertura-backend/. . 2>/dev/null || true
+          cp -r relatorios/mutacao/. . 2>/dev/null || true
+          mkdir -p frontend/coverage
+          cp relatorios/cobertura-frontend/coverage-summary.json frontend/coverage/ 2>/dev/null || true
+      - name: Gerar medicoes.json
+        env:
+          COMMIT: ${{ github.sha }}
+        run: |
+          python3 scripts/qualidade/medicoes.py --saida medicoes.json \
+            --commit "$COMMIT" --data "$(date -u +%Y-%m-%dT%H:%M:%SZ)"
+      # O GitHub Pages publica esta versão depois de cada CI verde na main.
+      - uses: actions/upload-artifact@v4
+        with:
+          name: medicoes-qualidade
+          path: medicoes.json
 
   compose:
     name: Ambiente local (Docker Compose sobe e /api/status responde UP)

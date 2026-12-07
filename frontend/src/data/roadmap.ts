@@ -87,8 +87,15 @@ export const ROADMAP: readonly RoadmapService[] = [
       'Define a estratégia de testes baseada em risco: análise de riscos com rastreabilidade até os testes, pirâmide medida por módulo, Definition of Done e critérios go/no-go da versão 1.0.0.',
     situation: 'Ativo',
   },
+  {
+    name: 'Qualidade dos testes',
+    day: 13,
+    responsibility:
+      'Audita os testes de dev com mutation testing (PIT) no CI, exige mutation score mínimo em pedidos, pagamentos e catálogo e barra código de produção sem teste.',
+    situation: 'Ativo',
+  },
 ];
 
-export const CURRENT_DAY = 12;
+export const CURRENT_DAY = 13;
 export const TOTAL_DAYS = 22;
 export const REPOSITORY_URL = 'https://github.com/Daniloeng/plataforma-multitenant';

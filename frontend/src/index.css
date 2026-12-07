@@ -2184,3 +2184,40 @@ tr[data-invertida] th[scope='row'] code {
     grid-template-columns: 1fr;
   }
 }
+
+/* Cobertura e mutação (Dia 13) */
+.medida {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  min-width: 140px;
+}
+
+.medida__trilho {
+  flex: 1;
+  height: 8px;
+  border-radius: 999px;
+  background: var(--planned-bg);
+  overflow: hidden;
+}
+
+.medida__barra {
+  display: block;
+  height: 100%;
+  background: var(--up);
+}
+
+.medida__barra--alerta {
+  background: var(--degraded);
+}
+
+.sobreviventes {
+  margin-top: 8px;
+}
+
+.sobreviventes ul {
+  margin: 8px 0 0;
+  padding-left: 18px;
+  display: grid;
+  gap: 4px;
+}

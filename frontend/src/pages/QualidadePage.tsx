@@ -1,3 +1,4 @@
+import { CoberturaMutacao } from '../components/qualidade/CoberturaMutacao';
 import { PiramideTestes } from '../components/qualidade/PiramideTestes';
 import {
   CriteriosGoNoGo,
@@ -6,14 +7,16 @@ import {
 } from '../components/qualidade/PlanoQualidade';
 import { Riscos } from '../components/qualidade/Riscos';
 import { CURRENT_DAY, REPOSITORY_URL } from '../data/roadmap';
-import type { Estrategia, Inventario, SecaoDoD } from '../qualidade/estrategia';
-import { DEFINITION_OF_DONE, ESTRATEGIA, INVENTARIO } from '../qualidade/sources';
+import type { Estrategia, Inventario, Medicoes, SecaoDoD } from '../qualidade/estrategia';
+import { DEFINITION_OF_DONE, ESTRATEGIA, INVENTARIO, MEDICOES } from '../qualidade/sources';
 
 interface Props {
   estrategia?: Estrategia;
   /** null: inventário ausente (undefined usa o do repositório). */
   inventario?: Inventario | null;
   definitionOfDone?: readonly SecaoDoD[];
+  /** null: medições ausentes (undefined usa as do repositório). */
+  medicoes?: Medicoes | null;
   diaAtual?: number;
 }
 
@@ -24,6 +27,7 @@ export function QualidadePage({
   estrategia = ESTRATEGIA,
   inventario = INVENTARIO,
   definitionOfDone = DEFINITION_OF_DONE,
+  medicoes = MEDICOES,
   diaAtual = CURRENT_DAY,
 }: Props) {
   const altos = estrategia.riscos.filter((r) => r.prioridade === 'alta');
@@ -82,6 +86,7 @@ export function QualidadePage({
       </section>
 
       <PiramideTestes inventario={inventario} />
+      <CoberturaMutacao medicoes={medicoes} />
       <Riscos riscos={estrategia.riscos} />
       <CriteriosGoNoGo criterios={estrategia.criterios} />
       <DefinitionOfDone secoes={definitionOfDone} />

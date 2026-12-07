@@ -1,12 +1,14 @@
 import {
+  coberturaEnganosa,
   matrizDeRiscos,
   parseDefinitionOfDone,
   parseEstrategia,
   parseInventario,
+  parseMedicoes,
   prioridadeDe,
   testeRastreado,
 } from './estrategia';
-import { DEFINITION_OF_DONE, ESTRATEGIA, INVENTARIO } from './sources';
+import { DEFINITION_OF_DONE, ESTRATEGIA, INVENTARIO, MEDICOES } from './sources';
 
 const risco = (campos: Record<string, unknown> = {}) => ({
   id: 'R01',
@@ -223,5 +225,82 @@ describe('fontes reais de docs/qualidade', () => {
       'Dia do plano',
       'Release',
     ]);
+  });
+});
+
+describe('parseMedicoes', () => {
+  it('lê cobertura e mutação com valores padrão', () => {
+    const m = parseMedicoes(
+      JSON.stringify({
+        geradoEm: '2026-12-07T18:00:00Z',
+        commit: 'abc',
+        modulos: [
+          { modulo: 'a', cobertura: { linhas: 95, ramos: 80 }, mutacao: { score: 40 } },
+          { modulo: 'b', mutacao: { semScore: 1 }, cobertura: 'x' },
+          { modulo: '' },
+          'lixo',
+          {
+            modulo: 'c',
+            mutacao: {
+              score: 70,
+              exemplos: [{ classe: 'C', linha: 'x', status: 'OUTRO' }, 3],
+            },
+          },
+        ],
+      }),
+    );
+    expect(m).toEqual({
+      geradoEm: '2026-12-07T18:00:00Z',
+      commit: 'abc',
+      modulos: [
+        {
+          modulo: 'a',
+          linhas: 95,
+          ramos: 80,
+          mutacao: {
+            score: 40,
+            forca: 40,
+            total: 0,
+            mortos: 0,
+            sobreviventes: 0,
+            semCobertura: 0,
+            exemplos: [],
+          },
+        },
+        { modulo: 'b', linhas: undefined, ramos: undefined, mutacao: undefined },
+        expect.objectContaining({
+          modulo: 'c',
+          mutacao: expect.objectContaining({
+            exemplos: [
+              {
+                classe: 'C',
+                metodo: '',
+                linha: 0,
+                mutador: '',
+                descricao: '',
+                status: 'SURVIVED',
+              },
+            ],
+          }),
+        }),
+      ],
+    });
+    expect(coberturaEnganosa(m!.modulos[0]!)).toBe(true);
+    expect(coberturaEnganosa(m!.modulos[1]!)).toBe(false);
+  });
+
+  it('sem módulos não há medições', () => {
+    expect(parseMedicoes(undefined)).toBeUndefined();
+    expect(parseMedicoes('{}')).toBeUndefined();
+    expect(parseMedicoes('{"modulos":[]}')).toEqual({
+      geradoEm: undefined,
+      commit: undefined,
+      modulos: [],
+    });
+  });
+
+  it('as medições do repositório existem e trazem a mutação dos serviços', () => {
+    const pedidos = MEDICOES!.modulos.find((x) => x.modulo === 'services/pedidos-service');
+    expect(pedidos!.mutacao!.score).toBeGreaterThanOrEqual(60);
   });
 });

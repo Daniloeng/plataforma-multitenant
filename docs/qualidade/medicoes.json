@@ -1,0 +1,759 @@
+{
+  "geradoEm": "2026-12-07T18:00:34Z",
+  "commit": "c3e3e6268d69ba5731e16531bdcf71bd88ee3a92",
+  "modulos": [
+    {
+      "modulo": "frontend",
+      "cobertura": {
+        "linhas": 99.76,
+        "ramos": 97.8
+      }
+    },
+    {
+      "modulo": "libs/contracts",
+      "mutacao": {
+        "score": 87.5,
+        "forca": 90.3,
+        "total": 32,
+        "mortos": 28,
+        "sobreviventes": 3,
+        "semCobertura": 1,
+        "exemplos": [
+          {
+            "classe": "br.dev.plataforma.contracts.AvroTrust",
+            "metodo": "trustContracts",
+            "linha": 25,
+            "mutador": "NegateConditionalsMutator",
+            "descricao": "negated conditional",
+            "status": "SURVIVED"
+          },
+          {
+            "classe": "br.dev.plataforma.contracts.AvroTrust",
+            "metodo": "trustContracts",
+            "linha": 27,
+            "mutador": "VoidMethodCallMutator",
+            "descricao": "removed call to org/apache/avro/util/ClassSecurityValidator::setGlobal",
+            "status": "SURVIVED"
+          },
+          {
+            "classe": "br.dev.plataforma.contracts.EventCatalog",
+            "metodo": "<init>",
+            "linha": 51,
+            "mutador": "NegateConditionalsMutator",
+            "descricao": "negated conditional",
+            "status": "SURVIVED"
+          },
+          {
+            "classe": "br.dev.plataforma.contracts.SchemaCompatibility",
+            "metodo": "lambda$fullIssues$0",
+            "linha": 20,
+            "mutador": "EmptyObjectReturnValsMutator",
+            "descricao": "replaced return value with \"\" for br/dev/plataforma/contracts/SchemaCompatibility::lambda$fullIssues$0",
+            "status": "NO_COVERAGE"
+          }
+        ]
+      }
+    },
+    {
+      "modulo": "libs/platform-core",
+      "mutacao": {
+        "score": 100.0,
+        "forca": 100.0,
+        "total": 12,
+        "mortos": 12,
+        "sobreviventes": 0,
+        "semCobertura": 0,
+        "exemplos": []
+      }
+    },
+    {
+      "modulo": "libs/platform-spring",
+      "mutacao": {
+        "score": 23.4,
+        "forca": 88.0,
+        "total": 471,
+        "mortos": 110,
+        "sobreviventes": 15,
+        "semCobertura": 346,
+        "exemplos": [
+          {
+            "classe": "br.dev.plataforma.spring.PlatformProperties$OutboxProps",
+            "metodo": "<init>",
+            "linha": 96,
+            "mutador": "ConditionalsBoundaryMutator",
+            "descricao": "changed conditional boundary",
+            "status": "SURVIVED"
+          },
+          {
+            "classe": "br.dev.plataforma.spring.PlatformProperties$OutboxProps",
+            "metodo": "<init>",
+            "linha": 109,
+            "mutador": "NegateConditionalsMutator",
+            "descricao": "negated conditional",
+            "status": "SURVIVED"
+          },
+          {
+            "classe": "br.dev.plataforma.spring.events.TenantLanes",
+            "metodo": "tenantOf",
+            "linha": 44,
+            "mutador": "ConditionalsBoundaryMutator",
+            "descricao": "changed conditional boundary",
+            "status": "SURVIVED"
+          },
+          {
+            "classe": "br.dev.plataforma.spring.events.TenantLanes",
+            "metodo": "close",
+            "linha": 52,
+            "mutador": "VoidMethodCallMutator",
+            "descricao": "removed call to java/util/Collection::forEach",
+            "status": "SURVIVED"
+          },
+          {
+            "classe": "br.dev.plataforma.spring.isolation.PlatformDatabase",
+            "metodo": "call",
+            "linha": 18,
+            "mutador": "MathMutator",
+            "descricao": "Replaced integer addition with subtraction",
+            "status": "SURVIVED"
+          },
+          {
+            "classe": "br.dev.plataforma.spring.isolation.PlatformDatabase",
+            "metodo": "call",
+            "linha": 18,
+            "mutador": "VoidMethodCallMutator",
+            "descricao": "removed call to java/lang/ThreadLocal::set",
+            "status": "SURVIVED"
+          },
+          {
+            "classe": "br.dev.plataforma.spring.isolation.PlatformDatabase",
+            "metodo": "call",
+            "linha": 22,
+            "mutador": "MathMutator",
+            "descricao": "Replaced integer subtraction with addition",
+            "status": "SURVIVED"
+          },
+          {
+            "classe": "br.dev.plataforma.spring.isolation.PlatformDatabase",
+            "metodo": "call",
+            "linha": 23,
+            "mutador": "NegateConditionalsMutator",
+            "descricao": "negated conditional",
+            "status": "SURVIVED"
+          },
+          {
+            "classe": "br.dev.plataforma.spring.isolation.PlatformDatabase",
+            "metodo": "call",
+            "linha": 24,
+            "mutador": "VoidMethodCallMutator",
+            "descricao": "removed call to java/lang/ThreadLocal::remove",
+            "status": "SURVIVED"
+          },
+          {
+            "classe": "br.dev.plataforma.spring.isolation.TenantPlacements",
+            "metodo": "backoff",
+            "linha": 301,
+            "mutador": "ConditionalsBoundaryMutator",
+            "descricao": "changed conditional boundary",
+            "status": "SURVIVED"
+          },
+          {
+            "classe": "br.dev.plataforma.spring.observability.PlatformMetrics",
+            "metodo": "outbox",
+            "linha": 116,
+            "mutador": "NegateConditionalsMutator",
+            "descricao": "negated conditional",
+            "status": "SURVIVED"
+          },
+          {
+            "classe": "br.dev.plataforma.spring.observability.PlatformMetrics",
+            "metodo": "outbox",
+            "linha": 117,
+            "mutador": "NullReturnValsMutator",
+            "descricao": "replaced return value with null for br/dev/plataforma/spring/observability/PlatformMetrics::outbox",
+            "status": "SURVIVED"
+          },
+          {
+            "classe": "br.dev.plataforma.spring.tenancy.TenantContextFilter",
+            "metodo": "reject",
+            "linha": 88,
+            "mutador": "VoidMethodCallMutator",
+            "descricao": "removed call to org/springframework/http/ProblemDetail::setType",
+            "status": "SURVIVED"
+          },
+          {
+            "classe": "br.dev.plataforma.spring.tenancy.TenantContextFilter",
+            "metodo": "reject",
+            "linha": 92,
+            "mutador": "VoidMethodCallMutator",
+            "descricao": "removed call to jakarta/servlet/http/HttpServletResponse::setCharacterEncoding",
+            "status": "SURVIVED"
+          },
+          {
+            "classe": "br.dev.plataforma.spring.web.Caller",
+            "metodo": "lambda$from$0",
+            "linha": 38,
+            "mutador": "BooleanTrueReturnValsMutator",
+            "descricao": "replaced boolean return with true for br/dev/plataforma/spring/web/Caller::lambda$from$0",
+            "status": "SURVIVED"
+          }
+        ]
+      }
+    },
+    {
+      "modulo": "services/catalogo-service",
+      "mutacao": {
+        "score": 100.0,
+        "forca": 100.0,
+        "total": 127,
+        "mortos": 127,
+        "sobreviventes": 0,
+        "semCobertura": 0,
+        "exemplos": []
+      }
+    },
+    {
+      "modulo": "services/gateway",
+      "mutacao": {
+        "score": 68.3,
+        "forca": 81.9,
+        "total": 199,
+        "mortos": 136,
+        "sobreviventes": 30,
+        "semCobertura": 33,
+        "exemplos": [
+          {
+            "classe": "br.dev.plataforma.gateway.GatewayConfiguration",
+            "metodo": "tenantDirectory",
+            "linha": 20,
+            "mutador": "NullReturnValsMutator",
+            "descricao": "replaced return value with null for br/dev/plataforma/gateway/GatewayConfiguration::tenantDirectory",
+            "status": "SURVIVED"
+          },
+          {
+            "classe": "br.dev.plataforma.gateway.GatewayConfiguration",
+            "metodo": "rateLimiter",
+            "linha": 25,
+            "mutador": "NullReturnValsMutator",
+            "descricao": "replaced return value with null for br/dev/plataforma/gateway/GatewayConfiguration::rateLimiter",
+            "status": "SURVIVED"
+          },
+          {
+            "classe": "br.dev.plataforma.gateway.GatewayProperties$Limit",
+            "metodo": "<init>",
+            "linha": 65,
+            "mutador": "ConditionalsBoundaryMutator",
+            "descricao": "changed conditional boundary",
+            "status": "SURVIVED"
+          },
+          {
+            "classe": "br.dev.plataforma.gateway.GatewayProperties$Limit",
+            "metodo": "<init>",
+            "linha": 65,
+            "mutador": "ConditionalsBoundaryMutator",
+            "descricao": "changed conditional boundary",
+            "status": "SURVIVED"
+          },
+          {
+            "classe": "br.dev.plataforma.gateway.GatewayProperties$Services",
+            "metodo": "<init>",
+            "linha": 50,
+            "mutador": "NegateConditionalsMutator",
+            "descricao": "negated conditional",
+            "status": "SURVIVED"
+          },
+          {
+            "classe": "br.dev.plataforma.gateway.GatewayProperties$Services",
+            "metodo": "<init>",
+            "linha": 51,
+            "mutador": "NegateConditionalsMutator",
+            "descricao": "negated conditional",
+            "status": "SURVIVED"
+          },
+          {
+            "classe": "br.dev.plataforma.gateway.GatewayProperties$Services",
+            "metodo": "<init>",
+            "linha": 52,
+            "mutador": "NegateConditionalsMutator",
+            "descricao": "negated conditional",
+            "status": "SURVIVED"
+          },
+          {
+            "classe": "br.dev.plataforma.gateway.GatewayProperties$Services",
+            "metodo": "<init>",
+            "linha": 53,
+            "mutador": "NegateConditionalsMutator",
+            "descricao": "negated conditional",
+            "status": "SURVIVED"
+          },
+          {
+            "classe": "br.dev.plataforma.gateway.GatewayProperties$Tenants",
+            "metodo": "<init>",
+            "linha": 82,
+            "mutador": "NegateConditionalsMutator",
+            "descricao": "negated conditional",
+            "status": "SURVIVED"
+          },
+          {
+            "classe": "br.dev.plataforma.gateway.GatewayProperties$Tenants",
+            "metodo": "<init>",
+            "linha": 83,
+            "mutador": "NegateConditionalsMutator",
+            "descricao": "negated conditional",
+            "status": "SURVIVED"
+          },
+          {
+            "classe": "br.dev.plataforma.gateway.Routes",
+            "metodo": "platformRoutes",
+            "linha": 14,
+            "mutador": "NullReturnValsMutator",
+            "descricao": "replaced return value with null for br/dev/plataforma/gateway/Routes::platformRoutes",
+            "status": "SURVIVED"
+          },
+          {
+            "classe": "br.dev.plataforma.gateway.Routes",
+            "metodo": "lambda$platformRoutes$0",
+            "linha": 16,
+            "mutador": "NullReturnValsMutator",
+            "descricao": "replaced return value with null for br/dev/plataforma/gateway/Routes::lambda$platformRoutes$0",
+            "status": "SURVIVED"
+          },
+          {
+            "classe": "br.dev.plataforma.gateway.Routes",
+            "metodo": "lambda$platformRoutes$1",
+            "linha": 19,
+            "mutador": "NullReturnValsMutator",
+            "descricao": "replaced return value with null for br/dev/plataforma/gateway/Routes::lambda$platformRoutes$1",
+            "status": "SURVIVED"
+          },
+          {
+            "classe": "br.dev.plataforma.gateway.Routes",
+            "metodo": "lambda$platformRoutes$2",
+            "linha": 22,
+            "mutador": "NullReturnValsMutator",
+            "descricao": "replaced return value with null for br/dev/plataforma/gateway/Routes::lambda$platformRoutes$2",
+            "status": "SURVIVED"
+          },
+          {
+            "classe": "br.dev.plataforma.gateway.Routes",
+            "metodo": "lambda$platformRoutes$3",
+            "linha": 26,
+            "mutador": "NullReturnValsMutator",
+            "descricao": "replaced return value with null for br/dev/plataforma/gateway/Routes::lambda$platformRoutes$3",
+            "status": "SURVIVED"
+          }
+        ]
+      }
+    },
+    {
+      "modulo": "services/pagamentos-service",
+      "mutacao": {
+        "score": 100.0,
+        "forca": 100.0,
+        "total": 96,
+        "mortos": 96,
+        "sobreviventes": 0,
+        "semCobertura": 0,
+        "exemplos": []
+      }
+    },
+    {
+      "modulo": "services/pedidos-service",
+      "mutacao": {
+        "score": 91.5,
+        "forca": 95.9,
+        "total": 330,
+        "mortos": 302,
+        "sobreviventes": 13,
+        "semCobertura": 15,
+        "exemplos": [
+          {
+            "classe": "br.dev.plataforma.pedidos.ExpiracaoPedidos",
+            "metodo": "executar",
+            "linha": 68,
+            "mutador": "ConditionalsBoundaryMutator",
+            "descricao": "changed conditional boundary",
+            "status": "SURVIVED"
+          },
+          {
+            "classe": "br.dev.plataforma.pedidos.ExpiracaoPedidos",
+            "metodo": "executar",
+            "linha": 68,
+            "mutador": "NegateConditionalsMutator",
+            "descricao": "negated conditional",
+            "status": "SURVIVED"
+          },
+          {
+            "classe": "br.dev.plataforma.pedidos.LinhaDoTempo",
+            "metodo": "abrir",
+            "linha": 212,
+            "mutador": "VoidMethodCallMutator",
+            "descricao": "removed call to br/dev/plataforma/pedidos/LinhaDoTempo::abrirChangeStream",
+            "status": "SURVIVED"
+          },
+          {
+            "classe": "br.dev.plataforma.pedidos.LinhaDoTempo",
+            "metodo": "lambda$remover$7",
+            "linha": 322,
+            "mutador": "ConditionalsBoundaryMutator",
+            "descricao": "changed conditional boundary",
+            "status": "SURVIVED"
+          },
+          {
+            "classe": "br.dev.plataforma.pedidos.LinhaDoTempo",
+            "metodo": "abrirChangeStreams",
+            "linha": 348,
+            "mutador": "VoidMethodCallMutator",
+            "descricao": "removed call to java/util/Set::forEach",
+            "status": "SURVIVED"
+          },
+          {
+            "classe": "br.dev.plataforma.pedidos.LinhaDoTempo$Assinatura",
+            "metodo": "oferecer",
+            "linha": 95,
+            "mutador": "ConditionalsBoundaryMutator",
+            "descricao": "changed conditional boundary",
+            "status": "SURVIVED"
+          },
+          {
+            "classe": "br.dev.plataforma.pedidos.LinhaDoTempo$Assinatura",
+            "metodo": "lambda$oferecer$0",
+            "linha": 99,
+            "mutador": "ConditionalsBoundaryMutator",
+            "descricao": "changed conditional boundary",
+            "status": "SURVIVED"
+          },
+          {
+            "classe": "br.dev.plataforma.pedidos.LinhaDoTempo$Assinatura",
+            "metodo": "lambda$oferecer$0",
+            "linha": 99,
+            "mutador": "NegateConditionalsMutator",
+            "descricao": "negated conditional",
+            "status": "SURVIVED"
+          },
+          {
+            "classe": "br.dev.plataforma.pedidos.LinhaDoTempo$Assinatura",
+            "metodo": "escrever",
+            "linha": 124,
+            "mutador": "ConditionalsBoundaryMutator",
+            "descricao": "changed conditional boundary",
+            "status": "SURVIVED"
+          },
+          {
+            "classe": "br.dev.plataforma.pedidos.LinhaDoTempo$Assinatura",
+            "metodo": "escrever",
+            "linha": 132,
+            "mutador": "NegateConditionalsMutator",
+            "descricao": "negated conditional",
+            "status": "SURVIVED"
+          },
+          {
+            "classe": "br.dev.plataforma.pedidos.LinhaDoTempo$Assinatura",
+            "metodo": "escrever",
+            "linha": 150,
+            "mutador": "NegateConditionalsMutator",
+            "descricao": "negated conditional",
+            "status": "SURVIVED"
+          },
+          {
+            "classe": "br.dev.plataforma.pedidos.LinhaDoTempo$Assinatura",
+            "metodo": "escrever",
+            "linha": 150,
+            "mutador": "NegateConditionalsMutator",
+            "descricao": "negated conditional",
+            "status": "SURVIVED"
+          },
+          {
+            "classe": "br.dev.plataforma.pedidos.LinhaDoTempo$Assinatura",
+            "metodo": "escrever",
+            "linha": 150,
+            "mutador": "NegateConditionalsMutator",
+            "descricao": "negated conditional",
+            "status": "SURVIVED"
+          },
+          {
+            "classe": "br.dev.plataforma.pedidos.LinhaDoTempo",
+            "metodo": "abrirChangeStream",
+            "linha": 353,
+            "mutador": "NegateConditionalsMutator",
+            "descricao": "negated conditional",
+            "status": "NO_COVERAGE"
+          },
+          {
+            "classe": "br.dev.plataforma.pedidos.LinhaDoTempo",
+            "metodo": "abrirChangeStream",
+            "linha": 353,
+            "mutador": "NegateConditionalsMutator",
+            "descricao": "negated conditional",
+            "status": "NO_COVERAGE"
+          }
+        ]
+      }
+    },
+    {
+      "modulo": "services/status-service",
+      "mutacao": {
+        "score": 77.9,
+        "forca": 85.5,
+        "total": 181,
+        "mortos": 141,
+        "sobreviventes": 24,
+        "semCobertura": 16,
+        "exemplos": [
+          {
+            "classe": "br.dev.plataforma.status.HttpHealthCheck",
+            "metodo": "<init>",
+            "linha": 31,
+            "mutador": "NegateConditionalsMutator",
+            "descricao": "negated conditional",
+            "status": "SURVIVED"
+          },
+          {
+            "classe": "br.dev.plataforma.status.HttpHealthCheck",
+            "metodo": "elapsed",
+            "linha": 83,
+            "mutador": "MathMutator",
+            "descricao": "Replaced long subtraction with addition",
+            "status": "SURVIVED"
+          },
+          {
+            "classe": "br.dev.plataforma.status.HttpHealthCheck",
+            "metodo": "elapsed",
+            "linha": 83,
+            "mutador": "PrimitiveReturnsMutator",
+            "descricao": "replaced long return with 0 for br/dev/plataforma/status/HttpHealthCheck::elapsed",
+            "status": "SURVIVED"
+          },
+          {
+            "classe": "br.dev.plataforma.status.PrometheusText",
+            "metodo": "parseLine",
+            "linha": 45,
+            "mutador": "ConditionalsBoundaryMutator",
+            "descricao": "changed conditional boundary",
+            "status": "SURVIVED"
+          },
+          {
+            "classe": "br.dev.plataforma.status.PrometheusText",
+            "metodo": "parseLine",
+            "linha": 48,
+            "mutador": "ConditionalsBoundaryMutator",
+            "descricao": "changed conditional boundary",
+            "status": "SURVIVED"
+          },
+          {
+            "classe": "br.dev.plataforma.status.PrometheusText",
+            "metodo": "parseLine",
+            "linha": 55,
+            "mutador": "ConditionalsBoundaryMutator",
+            "descricao": "changed conditional boundary",
+            "status": "SURVIVED"
+          },
+          {
+            "classe": "br.dev.plataforma.status.PrometheusText",
+            "metodo": "parseLabels",
+            "linha": 70,
+            "mutador": "ConditionalsBoundaryMutator",
+            "descricao": "changed conditional boundary",
+            "status": "SURVIVED"
+          },
+          {
+            "classe": "br.dev.plataforma.status.PrometheusText",
+            "metodo": "parseLabels",
+            "linha": 72,
+            "mutador": "ConditionalsBoundaryMutator",
+            "descricao": "changed conditional boundary",
+            "status": "SURVIVED"
+          },
+          {
+            "classe": "br.dev.plataforma.status.PrometheusText",
+            "metodo": "parseLabels",
+            "linha": 72,
+            "mutador": "ConditionalsBoundaryMutator",
+            "descricao": "changed conditional boundary",
+            "status": "SURVIVED"
+          },
+          {
+            "classe": "br.dev.plataforma.status.PrometheusText",
+            "metodo": "parseLabels",
+            "linha": 72,
+            "mutador": "MathMutator",
+            "descricao": "Replaced integer addition with subtraction",
+            "status": "SURVIVED"
+          },
+          {
+            "classe": "br.dev.plataforma.status.PrometheusText",
+            "metodo": "parseLabels",
+            "linha": 78,
+            "mutador": "ConditionalsBoundaryMutator",
+            "descricao": "changed conditional boundary",
+            "status": "SURVIVED"
+          },
+          {
+            "classe": "br.dev.plataforma.status.PrometheusText",
+            "metodo": "parseLabels",
+            "linha": 80,
+            "mutador": "ConditionalsBoundaryMutator",
+            "descricao": "changed conditional boundary",
+            "status": "SURVIVED"
+          },
+          {
+            "classe": "br.dev.plataforma.status.PrometheusText",
+            "metodo": "parseLabels",
+            "linha": 80,
+            "mutador": "MathMutator",
+            "descricao": "Replaced integer addition with subtraction",
+            "status": "SURVIVED"
+          },
+          {
+            "classe": "br.dev.plataforma.status.PrometheusText",
+            "metodo": "quantile",
+            "linha": 134,
+            "mutador": "ConditionalsBoundaryMutator",
+            "descricao": "changed conditional boundary",
+            "status": "SURVIVED"
+          },
+          {
+            "classe": "br.dev.plataforma.status.PrometheusText",
+            "metodo": "quantile",
+            "linha": 139,
+            "mutador": "ConditionalsBoundaryMutator",
+            "descricao": "changed conditional boundary",
+            "status": "SURVIVED"
+          }
+        ]
+      }
+    },
+    {
+      "modulo": "services/tenant-service",
+      "mutacao": {
+        "score": 29.6,
+        "forca": 100.0,
+        "total": 98,
+        "mortos": 29,
+        "sobreviventes": 0,
+        "semCobertura": 69,
+        "exemplos": [
+          {
+            "classe": "br.dev.plataforma.tenants.ApiErrors",
+            "metodo": "notFound",
+            "linha": 35,
+            "mutador": "NullReturnValsMutator",
+            "descricao": "replaced return value with null for br/dev/plataforma/tenants/ApiErrors::notFound",
+            "status": "NO_COVERAGE"
+          },
+          {
+            "classe": "br.dev.plataforma.tenants.ApiErrors",
+            "metodo": "alreadyExists",
+            "linha": 40,
+            "mutador": "NullReturnValsMutator",
+            "descricao": "replaced return value with null for br/dev/plataforma/tenants/ApiErrors::alreadyExists",
+            "status": "NO_COVERAGE"
+          },
+          {
+            "classe": "br.dev.plataforma.tenants.ApiErrors",
+            "metodo": "duplicateKey",
+            "linha": 46,
+            "mutador": "NullReturnValsMutator",
+            "descricao": "replaced return value with null for br/dev/plataforma/tenants/ApiErrors::duplicateKey",
+            "status": "NO_COVERAGE"
+          },
+          {
+            "classe": "br.dev.plataforma.tenants.ApiErrors",
+            "metodo": "concurrentChange",
+            "linha": 52,
+            "mutador": "NullReturnValsMutator",
+            "descricao": "replaced return value with null for br/dev/plataforma/tenants/ApiErrors::concurrentChange",
+            "status": "NO_COVERAGE"
+          },
+          {
+            "classe": "br.dev.plataforma.tenants.ApiErrors",
+            "metodo": "forbidden",
+            "linha": 61,
+            "mutador": "NullReturnValsMutator",
+            "descricao": "replaced return value with null for br/dev/plataforma/tenants/ApiErrors::forbidden",
+            "status": "NO_COVERAGE"
+          },
+          {
+            "classe": "br.dev.plataforma.tenants.ApiErrors",
+            "metodo": "invalidLevel",
+            "linha": 66,
+            "mutador": "NullReturnValsMutator",
+            "descricao": "replaced return value with null for br/dev/plataforma/tenants/ApiErrors::invalidLevel",
+            "status": "NO_COVERAGE"
+          },
+          {
+            "classe": "br.dev.plataforma.tenants.ApiErrors",
+            "metodo": "levelChange",
+            "linha": 71,
+            "mutador": "NullReturnValsMutator",
+            "descricao": "replaced return value with null for br/dev/plataforma/tenants/ApiErrors::levelChange",
+            "status": "NO_COVERAGE"
+          },
+          {
+            "classe": "br.dev.plataforma.tenants.ApiErrors",
+            "metodo": "invalid",
+            "linha": 111,
+            "mutador": "NullReturnValsMutator",
+            "descricao": "replaced return value with null for br/dev/plataforma/tenants/ApiErrors::invalid",
+            "status": "NO_COVERAGE"
+          },
+          {
+            "classe": "br.dev.plataforma.tenants.ApiErrors",
+            "metodo": "lambda$handleMethodArgumentNotValid$0",
+            "linha": 124,
+            "mutador": "EmptyObjectReturnValsMutator",
+            "descricao": "replaced return value with \"\" for br/dev/plataforma/tenants/ApiErrors::lambda$handleMethodArgumentNotValid$0",
+            "status": "NO_COVERAGE"
+          },
+          {
+            "classe": "br.dev.plataforma.tenants.ApiErrors",
+            "metodo": "handleMethodArgumentNotValid",
+            "linha": 127,
+            "mutador": "NullReturnValsMutator",
+            "descricao": "replaced return value with null for br/dev/plataforma/tenants/ApiErrors::handleMethodArgumentNotValid",
+            "status": "NO_COVERAGE"
+          },
+          {
+            "classe": "br.dev.plataforma.tenants.ApiErrors",
+            "metodo": "handleHttpMessageNotReadable",
+            "linha": 138,
+            "mutador": "NullReturnValsMutator",
+            "descricao": "replaced return value with null for br/dev/plataforma/tenants/ApiErrors::handleHttpMessageNotReadable",
+            "status": "NO_COVERAGE"
+          },
+          {
+            "classe": "br.dev.plataforma.tenants.PulsarNamespaces",
+            "metodo": "namespace",
+            "linha": 64,
+            "mutador": "EmptyObjectReturnValsMutator",
+            "descricao": "replaced return value with \"\" for br/dev/plataforma/tenants/PulsarNamespaces::namespace",
+            "status": "NO_COVERAGE"
+          },
+          {
+            "classe": "br.dev.plataforma.tenants.PulsarNamespaces",
+            "metodo": "dedicated",
+            "linha": 68,
+            "mutador": "NegateConditionalsMutator",
+            "descricao": "negated conditional",
+            "status": "NO_COVERAGE"
+          },
+          {
+            "classe": "br.dev.plataforma.tenants.PulsarNamespaces",
+            "metodo": "dedicated",
+            "linha": 68,
+            "mutador": "BooleanTrueReturnValsMutator",
+            "descricao": "replaced boolean return with true for br/dev/plataforma/tenants/PulsarNamespaces::dedicated",
+            "status": "NO_COVERAGE"
+          },
+          {
+            "classe": "br.dev.plataforma.tenants.PulsarNamespaces",
+            "metodo": "provisionQuietly",
+            "linha": 76,
+            "mutador": "NegateConditionalsMutator",
+            "descricao": "negated conditional",
+            "status": "NO_COVERAGE"
+          }
+        ]
+      }
+    }
+  ]
+}

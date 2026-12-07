@@ -65,7 +65,10 @@ Achados da primeira análise (Dia 12):
   isolamento. A cobertura de linhas é alta (99%), mas a regra da partida dobrada não tem teste
   unitário próprio (R03); é o primeiro alvo da mutação.
 - **`MongoCheckTest` sobe Testcontainers com nome `*Test`:** roda junto dos testes rápidos
-  (`-Dtest='!*IT'`) e exige Docker. Vai para a auditoria do Dia 13.
+  (`-Dtest='!*IT'`) e exige Docker. Renomeado para `MongoCheckIT` no Dia 13.
+- **Dia 13:** a [auditoria dos testes](auditoria-testes.md) mostrou que a cobertura alta dos
+  serviços vinha dos testes de integração; com PIT, pagamentos, pedidos e catálogo passaram a ter
+  mutation score de 92% a 100% com testes rápidos.
 - **R13 (testes que não detectam defeito)** não tem mitigação além da cobertura: cobertura mede
   linha executada, não asserção. É o motivo do PIT no Dia 13.
 
@@ -129,8 +132,8 @@ não bloqueante pode virar GO condicional.
 ## 10. Métricas acompanhadas
 
 - Testes por nível e por módulo (forma da pirâmide), a cada PR.
-- Cobertura de linhas por módulo (≥ 80%) e mutation score (Dia 13; meta ≥ 60% em Pedidos e
-  Pagamentos).
+- Cobertura de linhas por módulo (≥ 80%) e mutation score (PIT, só testes rápidos; ≥ 60% em
+  Pedidos, Pagamentos e Catálogo, exigido pelo CI; ADR-0018), no painel da página Qualidade.
 - Riscos por prioridade e quantos têm lacuna aberta.
 - Taxa de testes instáveis (reexecuções que mudam de resultado) e defeitos escapados, a partir do
   Dia 16.

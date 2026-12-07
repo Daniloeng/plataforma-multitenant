@@ -1,13 +1,18 @@
 name: GitHub Pages
 
-# Publica o frontend em modo demo (API simulada com MSW) a cada push na main.
+# Publica o frontend em modo demo (API simulada com MSW) depois de cada CI verde na main, com as
+# medições de cobertura e mutação daquela execução (Dia 13). À mão, publica a main com as medições
+# guardadas no repositório (docs/qualidade/medicoes.json).
 on:
-  push:
+  workflow_run:
+    workflows: [CI]
+    types: [completed]
     branches: [main]
   workflow_dispatch:
 
 permissions:
   contents: read
+  actions: read
   pages: write
   id-token: write
 
@@ -17,12 +22,24 @@ concurrency:
 
 jobs:
   build:
+    if: github.event_name == 'workflow_dispatch' || (github.event.workflow_run.conclusion == 'success' && github.event.workflow_run.event == 'push')
     runs-on: ubuntu-latest
     defaults:
       run:
         working-directory: frontend
     steps:
       - uses: actions/checkout@v4
+        with:
+          # O commit que o CI aprovou, não o que estiver na main agora.
+          ref: ${{ github.event.workflow_run.head_sha || github.sha }}
+      - name: Medições de qualidade do CI
+        if: github.event_name == 'workflow_run'
+        uses: actions/download-artifact@v4
+        with:
+          name: medicoes-qualidade
+          path: docs/qualidade
+          run-id: ${{ github.event.workflow_run.id }}
+          github-token: ${{ github.token }}
       - uses: actions/setup-node@v4
         with:
           node-version: '22'

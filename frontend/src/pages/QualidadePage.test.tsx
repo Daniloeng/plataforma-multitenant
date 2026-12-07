@@ -103,6 +103,7 @@ function renderizar(props: Partial<Parameters<typeof QualidadePage>[0]> = {}) {
       estrategia={ESTRATEGIA}
       inventario={INVENTARIO}
       definitionOfDone={DOD}
+      medicoes={null}
       diaAtual={12}
       {...props}
     />,
@@ -259,6 +260,7 @@ describe('QualidadePage', () => {
     render(<QualidadePage />);
     expect(screen.queryByRole('alert')).not.toBeInTheDocument();
     expect(screen.getByRole('heading', { name: 'Pirâmide de testes' })).toBeVisible();
+    expect(screen.getByRole('region', { name: 'Cobertura e mutação por módulo' })).toBeVisible();
     expect(screen.getByRole('listitem', { name: /^R01:/ })).toBeVisible();
   });
 });

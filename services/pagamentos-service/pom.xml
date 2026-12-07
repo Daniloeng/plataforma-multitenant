@@ -15,6 +15,11 @@
   <name>pagamentos-service</name>
   <description>Pagamentos por tenant: cobra pedido.criado num gateway simulado, ledger de partidas dobradas, estorno em pedido.cancelado; publica pagamento.* pelo outbox.</description>
 
+  <properties>
+    <!-- Mutation score mínimo do PIT (critério C10 da estratégia de testes, ADR-0018). -->
+    <pit.limite>60</pit.limite>
+  </properties>
+
   <dependencies>
     <dependency>
       <groupId>br.dev.plataforma</groupId>
