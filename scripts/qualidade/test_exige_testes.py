@@ -77,6 +77,11 @@ class VerificarTest(unittest.TestCase):
         criar(self.raiz, "scripts/x/a.py", "# sem-teste: script descartável\n")
         self.assertEqual([], e.verificar(self.raiz, ["scripts/x/a.py"], []))
 
+    def test_marca_fora_do_cabecalho_nao_vale(self):
+        corpo = "class PedidoService {\n" + "  int x;\n" * 20 + "  // sem-teste: comentário solto\n}"
+        criar(self.raiz, JAVA_MAIN, corpo)
+        self.assertEqual(1, len(e.verificar(self.raiz, [JAVA_MAIN], [])))
+
     def test_comentario_sem_motivo_nao_vale(self):
         criar(self.raiz, JAVA_MAIN, "// sem-teste:\nclass PedidoService {}")
         self.assertEqual(1, len(e.verificar(self.raiz, [JAVA_MAIN], [])))
@@ -148,6 +153,19 @@ class MainTest(unittest.TestCase):
         self.assertEqual(0, e.main(["--base", "main", "--raiz", str(self.raiz)]))
 
 
+class ComandosGitTest(unittest.TestCase):
+    def test_acha_os_git_reais_e_ignora_texto_entre_aspas(self):
+        self.assertEqual(
+            [("add", ["-A"]), ("commit", ["-m", "docs: explica git add && git commit"])],
+            e.comandos_git('git add -A && git commit -m "docs: explica git add && git commit"'),
+        )
+        self.assertEqual(
+            [("commit", ["-am", "x"])], e.comandos_git("cd a; git -C services/x commit -am x")
+        )
+        self.assertEqual([], e.comandos_git("echo git commit"))
+        self.assertEqual([], e.comandos_git("git commit -m 'aspas abertas"))
+
+
 class HookTest(unittest.TestCase):
     """O hook do Claude Code: só olha git commit e devolve 2 para bloquear."""
 
@@ -195,6 +213,25 @@ class HookTest(unittest.TestCase):
         self.assertEqual(2, r.returncode)
         criar(self.raiz, "scripts/x/test_a.py", "import a\n")
         self.assertEqual(0, self.rodar("git add -A && git commit -m 'feat: a'").returncode)
+
+    def test_git_add_so_do_caminho_citado(self):
+        criar(self.raiz, "scripts/y/b.py", "def g(): return 1\n")
+        criar(self.raiz, "scripts/y/test_b.py", "import b\n")
+        # O a.py sem teste está fora do add: não conta, e o test_b.py de outra pasta também não.
+        self.assertEqual(0, self.rodar("git add scripts/y && git commit -m 'feat: b'").returncode)
+        r = self.rodar("git add scripts/x/a.py && git commit -m 'feat: a'")
+        self.assertEqual(2, r.returncode)
+        self.assertIn("scripts/x", r.stderr)
+
+    def test_mensagem_que_cita_git_add_nao_muda_o_que_e_conferido(self):
+        criar(self.raiz, "scripts/y/test_b.py", "import b\n")
+        subprocess.run(["git", "add", "scripts/y"], cwd=self.raiz, check=True)
+        r = self.rodar('git commit -m "test: b (sem git add de scripts/x)"')
+        self.assertEqual(0, r.returncode, r.stderr)
+
+    def test_git_com_menos_c_tambem_e_conferido(self):
+        subprocess.run(["git", "add", "scripts/x/a.py"], cwd=self.raiz, check=True)
+        self.assertEqual(2, self.rodar(f"git -C {self.raiz} commit -m x").returncode)
 
     def test_outros_comandos_passam(self):
         subprocess.run(["git", "add", "scripts/x/a.py"], cwd=self.raiz, check=True)

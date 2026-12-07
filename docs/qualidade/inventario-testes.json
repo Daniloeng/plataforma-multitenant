@@ -1,9 +1,9 @@
 {
   "descricao": "Gerado por scripts/qualidade/qualidade.py; não edite à mão.",
-  "total": 1073,
+  "total": 1074,
   "niveis": {
     "unitario": 700,
-    "componente": 258,
+    "componente": 259,
     "integracao": 65,
     "contrato": 35,
     "e2e": 15
@@ -12,7 +12,7 @@
     {
       "modulo": "frontend",
       "unitario": 366,
-      "componente": 215,
+      "componente": 216,
       "integracao": 0,
       "contrato": 0
     },
@@ -497,7 +497,7 @@
       },
       {
         "arquivo": "frontend/src/components/qualidade/CoberturaMutacao.test.tsx",
-        "testes": 5
+        "testes": 6
       },
       {
         "arquivo": "frontend/src/pages/ArchitecturePage.test.tsx",

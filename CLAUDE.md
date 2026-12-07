@@ -7,7 +7,8 @@ multi-tenant de pedidos B2B + pagamentos em microsserviços. O plano de 22 dias 
 ## Idioma e estilo
 - Textos para pessoas (README, docs, mensagens de commit, PRs, UI) em **português do Brasil**.
 - Código de produção (classes, métodos, campos, variáveis) em inglês; comentários e Javadoc em
-  português. Nos testes, nomes de métodos e variáveis locais podem ficar em português, para o
+  português. Exceção já estabelecida: no frontend e nos scripts de `scripts/qualidade/`, nomes do
+  domínio e da QA podem ficar em português (`useCarrinho`, `parseMedicoes`, `exige_testes.py`). Nos testes, nomes de métodos e variáveis locais podem ficar em português, para o
   teste ler como uma especificação (`rejeitaFormatosInvalidos`).
 - Linguagem do negócio em português nos contratos: eventos (`pedido.criado`), campos de eventos e
   recursos da API (`/api/v1/pedidos`), como no event storming (ADR-0004).

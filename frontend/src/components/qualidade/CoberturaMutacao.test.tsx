@@ -93,6 +93,15 @@ describe('CoberturaMutacao', () => {
     expect(screen.queryByText(/pagamentos-service: 0 sobreviventes/)).not.toBeInTheDocument();
   });
 
+  it('só com o commit diz "Medido no commit"', () => {
+    render(
+      <CoberturaMutacao
+        medicoes={parseMedicoes(JSON.stringify({ commit: 'abc1234', modulos: [{ modulo: 'x' }] }))}
+      />,
+    );
+    expect(screen.getByText(/catálogo\. Medido no commit/)).toBeVisible();
+  });
+
   it('sem medições avisa que saem do CI', () => {
     const { rerender } = render(<CoberturaMutacao medicoes={null} />);
     expect(screen.getByText(/Medições ainda não geradas/)).toBeVisible();
@@ -108,7 +117,8 @@ describe('CoberturaMutacao', () => {
         )}
       />,
     );
-    expect(screen.queryByText(/Medido em/)).not.toBeInTheDocument();
+    expect(screen.queryByText(/Medido/)).not.toBeInTheDocument();
+    expect(screen.getByText(/pedidos, pagamentos e catálogo\.$/)).toBeVisible();
     expect(screen.queryByRole('note')).not.toBeInTheDocument();
     expect(screen.queryByText(/Abaixo de 60%/)).not.toBeInTheDocument();
   });

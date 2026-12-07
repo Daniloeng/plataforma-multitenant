@@ -24,7 +24,7 @@ os testes que o cobrem.
   um módulo Java, do frontend ou de uma pasta de scripts precisa alterar teste da mesma área;
   arquivo novo do frontend precisa ser importado por algum teste. Um hook `PreToolUse` do Claude
   Code aplica a regra ao `git commit`; o CI aplica ao PR. Exceção explícita com um comentário
-  `sem-teste: <motivo>` no arquivo.
+  `sem-teste: <motivo>` no cabeçalho do arquivo.
 
 ## Consequências
 - Teste que só passa pela linha sem conferir o resultado aparece como mutante sobrevivente, com

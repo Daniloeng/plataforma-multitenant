@@ -39,8 +39,8 @@
     <spotless.version>2.46.1</spotless.version>
     <google-java-format.version>1.28.0</google-java-format.version>
     <spring-cloud.version>2025.0.3</spring-cloud.version>
-    <!-- Mutation testing (Dia 13). Mutation score mínimo por módulo; 0 = só mede. Pedidos e
-         Pagamentos exigem 60% (critério C10 da estratégia de testes). -->
+    <!-- Mutation testing (Dia 13, ADR-0018). Mutation score mínimo por módulo; 0 = só mede.
+         Pedidos, pagamentos e catálogo exigem 60% (critério C10 da estratégia de testes). -->
     <pitest.version>1.30.2</pitest.version>
     <pitest-junit5.version>1.2.3</pitest-junit5.version>
     <pit.limite>0</pit.limite>

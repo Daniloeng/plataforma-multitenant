@@ -94,8 +94,9 @@ function PainelMedicoes({ medicoes }: { medicoes: Medicoes }) {
         linha muda. O PIT usa só os testes rápidos (sem os <code>*IT</code>), então mede o quanto a
         base da pirâmide protege a regra de negócio. Meta: ≥ {MUTACAO_MINIMA}% em pedidos,
         pagamentos e catálogo.
+        {medicoes.geradoEm || medicoes.commit ? ' Medido' : null}
         {medicoes.geradoEm ? (
-          <> Medido em {medicoes.geradoEm.replace('T', ' ').replace('Z', ' UTC')}</>
+          <> em {medicoes.geradoEm.replace('T', ' ').replace('Z', ' UTC')}</>
         ) : null}
         {medicoes.commit ? (
           <>
@@ -110,7 +111,7 @@ function PainelMedicoes({ medicoes }: { medicoes: Medicoes }) {
             </a>
           </>
         ) : null}
-        .
+        {medicoes.geradoEm || medicoes.commit ? '.' : null}
       </p>
       {enganosos.length > 0 ? (
         <div className="alert alert--warn" role="note" aria-label="Cobertura enganosa">

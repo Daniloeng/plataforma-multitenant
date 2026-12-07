@@ -12,13 +12,14 @@ Além disso, arquivo de frontend NOVO precisa ser importado por um teste, direta
 (senão é código que nenhum teste executa).
 
 Ficam de fora o que não tem regra para testar (classes *Application, package-info, tipos .d.ts,
-main.tsx, mocks do navegador) e o arquivo com um comentário `sem-teste: <motivo>`: a exceção
-fica explícita no código e aparece na revisão.
+main.tsx, mocks do navegador) e o arquivo com um comentário `sem-teste: <motivo>` no cabeçalho
+(primeiras 15 linhas): a exceção fica explícita no código e aparece na revisão.
 
 Uso:
     python3 scripts/qualidade/exige_testes.py --staged            # o próximo commit
     python3 scripts/qualidade/exige_testes.py --base origin/main  # o PR inteiro (CI)
     python3 scripts/qualidade/exige_testes.py --novos x.tsx a.ts  # arquivos escolhidos
+    python3 scripts/qualidade/exige_testes.py --hook < entrada.json  # hook do Claude Code
 
 Sai com 1 e explica quando falta teste. O hook PreToolUse do Claude Code
 (.claude/hooks/exige-testes.sh) usa o --staged para bloquear o git commit.
@@ -27,12 +28,16 @@ Sai com 1 e explica quando falta teste. O hook PreToolUse do Claude Code
 from __future__ import annotations
 
 import argparse
+import json
 import re
+import shlex
 import subprocess
 import sys
 from pathlib import Path
 
-EXCECAO = re.compile(r"(//|#)[ \t]*sem-teste:[ \t]*\S")
+# A exceção vale só no cabeçalho do arquivo (primeiras linhas), e não em qualquer comentário.
+EXCECAO = re.compile(r"^\s*(//|#|\*|/\*)[ \t]*sem-teste:[ \t]*\S", re.MULTILINE)
+LINHAS_DO_CABECALHO = 15
 JAVA = re.compile(r"^((?:libs|services)/[^/]+)/src/(main|test)/java/(?:.+/)?(\w+)\.java$")
 FRONT = re.compile(r"^frontend/src/.+\.tsx?$")
 FRONT_TESTE = re.compile(r"\.test\.tsx?$")
@@ -46,6 +51,11 @@ def _ler(caminho: Path) -> str:
         return caminho.read_text(encoding="utf-8")
     except (OSError, UnicodeDecodeError):
         return ""
+
+
+def tem_excecao(fonte: str) -> bool:
+    cabecalho = "\n".join(fonte.splitlines()[:LINHAS_DO_CABECALHO])
+    return EXCECAO.search(cabecalho) is not None
 
 
 def area_de(arquivo: str) -> tuple[str, bool] | None:
@@ -103,7 +113,7 @@ def verificar(raiz: Path, alterados: list[str], novos: list[str]) -> list[str]:
         nome, teste = area
         if teste:
             com_teste.add(nome)
-        elif not EXCECAO.search(_ler(caminho)):
+        elif not tem_excecao(_ler(caminho)):
             producao.setdefault(nome, []).append(arquivo)
 
     problemas = [
@@ -129,6 +139,61 @@ def _git(raiz: Path, *args: str) -> list[str]:
     return [linha for linha in saida.splitlines() if linha.strip()]
 
 
+SEPARADORES = {"&&", "||", ";", "|", "&"}
+
+
+def comandos_git(comando: str) -> list[tuple[str, list[str]]]:
+    """(subcomando, argumentos) de cada git do comando, ignorando o texto dentro de aspas."""
+    try:
+        lex = shlex.shlex(comando, posix=True, punctuation_chars=";&|")
+        lex.whitespace_split = True
+        tokens = list(lex)
+    except ValueError:
+        return []
+    partes: list[list[str]] = [[]]
+    for t in tokens:
+        if t in SEPARADORES or set(t) <= set(";&|"):
+            partes.append([])
+        else:
+            partes[-1].append(t)
+    gits = []
+    for p in partes:
+        if not p or p[0] != "git":
+            continue
+        i = 1
+        # Opções globais do git: -C <dir>, -c <k=v>, --no-pager...
+        while i < len(p) and p[i].startswith("-"):
+            i += 2 if p[i] in ("-C", "-c") else 1
+        if i < len(p):
+            gits.append((p[i], p[i + 1 :]))
+    return gits
+
+
+def arquivos_do_hook(raiz: Path, comando: str) -> tuple[list[str], list[str]] | None:
+    """Arquivos que o commit do comando vai levar (alterados, novos); None se não há commit."""
+    gits = comandos_git(comando)
+    commits = [args for sub, args in gits if sub == "commit"]
+    if not commits:
+        return None
+    alterados = _git(raiz, "diff", "--cached", "--name-only", "--diff-filter=MR")
+    novos = _git(raiz, "diff", "--cached", "--name-only", "--diff-filter=A")
+    for args in commits:
+        if any(a == "--all" or re.fullmatch(r"-[a-zA-Z]*a[a-zA-Z]*", a) for a in args):
+            alterados += _git(raiz, "diff", "--name-only", "--diff-filter=MR")
+    # "git add X && git commit": o add ainda não rodou; entra o que ele vai pôr no stage.
+    for sub, args in gits:
+        if sub != "add":
+            continue
+        caminhos = [a for a in args if not a.startswith("-")]
+        if any(a in ("-A", "--all", "-u", "--update") for a in args):
+            caminhos = ["."]
+        if not caminhos:
+            continue
+        alterados += _git(raiz, "diff", "--name-only", "--diff-filter=MR", "--", *caminhos)
+        novos += _git(raiz, "ls-files", "--others", "--exclude-standard", "--", *caminhos)
+    return alterados, novos
+
+
 def main(argv: list[str] | None = None) -> int:
     parser = argparse.ArgumentParser(description=__doc__.split("\n", 1)[0])
     parser.add_argument("arquivos", nargs="*", help="arquivos alterados")
@@ -136,10 +201,21 @@ def main(argv: list[str] | None = None) -> int:
     parser.add_argument("--staged", action="store_true", help="o próximo commit")
     parser.add_argument("--todos", action="store_true", help="inclui alterados fora do stage (-a)")
     parser.add_argument("--base", help="compara com esta ref (ex.: origin/main)")
+    parser.add_argument("--hook", action="store_true", help="lê o JSON do hook do Claude Code")
     parser.add_argument("--raiz", type=Path, default=Path.cwd())
     args = parser.parse_args(argv)
 
     alterados, novos = list(args.arquivos), list(args.novos)
+    if args.hook:
+        try:
+            comando = json.load(sys.stdin).get("tool_input", {}).get("command", "")
+        except (ValueError, AttributeError):
+            return 0
+        do_hook = arquivos_do_hook(args.raiz, comando or "")
+        if do_hook is None:
+            return 0
+        alterados += do_hook[0]
+        novos += do_hook[1]
     if args.staged:
         alterados += _git(args.raiz, "diff", "--cached", "--name-only", "--diff-filter=MR")
         novos += _git(args.raiz, "diff", "--cached", "--name-only", "--diff-filter=A")
