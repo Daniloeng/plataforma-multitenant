@@ -95,7 +95,10 @@ export function prioridadeDe(pontos: number): Prioridade {
 
 /** URL do teste no GitHub; para o CI, o arquivo do workflow. */
 export function testeRastreado(ref: string): TesteRastreado {
-  const [caminho = '', metodo] = ref.split('#', 2);
+  // Só o primeiro # separa: o nome de um passo do CI pode ter outro.
+  const corte = ref.indexOf('#');
+  const caminho = corte < 0 ? ref : ref.slice(0, corte);
+  const metodo = corte < 0 ? undefined : ref.slice(corte + 1);
   const classe = caminho
     .slice(caminho.lastIndexOf('/') + 1)
     .replace(/\.(java|tsx?|ya?ml)$/, '')

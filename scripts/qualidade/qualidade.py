@@ -46,8 +46,11 @@ JAVA_COMPONENTE = re.compile(
 )
 CONTRATO_NOME = re.compile(r"Contrato|Contract|Compatibility")
 # it( / test( / it.each( (o .each pode quebrar a tabela em várias linhas: conta pelo começo).
-TS_TESTE = re.compile(r"^\s*(?:it|test)(?:\(|\.each\b)", re.MULTILINE)
-TS_COMPONENTE = re.compile(r"\brender(?:Hook)?\(")
+TS_TESTE = re.compile(
+    r"^\s*(?:it|test)(?:\.(?:skip|only|concurrent|todo|fails))*(?:\.each\b|\()", re.MULTILINE
+)
+# Só render( de tela: renderHook testa um hook sem tela e fica como unitário.
+TS_COMPONENTE = re.compile(r"\brender\(")
 
 
 def classificar_java(caminho: str, fonte: str) -> str:
@@ -173,13 +176,30 @@ def inventariar(raiz: Path) -> dict:
 
 
 def referencia_existe(caminho: str, fonte: str, ref: str) -> bool:
-    """O método (Java), o passo (workflow) ou o título do teste (frontend) existe de verdade,
-    e não só como trecho de comentário ou de um nome mais longo."""
+    """O teste citado existe de verdade, e não só como trecho de comentário ou de outro nome:
+
+    - Java: método anotado com @Test (ou ParameterizedTest, RepeatedTest, TestFactory);
+    - workflow: passo cujo nome é a referência inteira, ou ela seguida de " (detalhe)";
+    - frontend: it/test cujo título é a referência inteira.
+    """
+    r = re.escape(ref)
     if caminho.endswith(".java"):
-        return re.search(rf"\bvoid\s+{re.escape(ref)}\s*\(", fonte) is not None
+        padrao = (
+            r"@(?:Test|ParameterizedTest|RepeatedTest|TestFactory)\b(?:\([^)]*\))?\s*"
+            r"(?:@[\w.]+(?:\([^)]*\))?\s*)*(?:(?:public|protected)\s+)?[\w<>?,\s]*?\b"
+            rf"{r}\s*\("
+        )
+        return re.search(padrao, fonte) is not None
     if caminho.endswith((".yml", ".yaml")):
-        return re.search(rf"^\s*-?\s*name:\s*{re.escape(ref)}", fonte, re.MULTILINE) is not None
-    return ref in fonte
+        padrao = rf"^(?:      - |        )name:\s*{r}(?:\s+\(.*\))?\s*$"
+        return re.search(padrao, fonte, re.MULTILINE) is not None
+    padrao = r"\b(?:it|test)(?:\.\w+)*\(\s*([\'\"`])" + r + r"\1"
+    return re.search(padrao, fonte) is not None
+
+
+def nota_valida(v: object) -> bool:
+    # bool é subclasse de int em Python: True passaria como 1. O frontend recusa; aqui também.
+    return type(v) is int and v in (1, 2, 3)
 
 
 def validar_estrategia(estrategia: dict, raiz: Path) -> list[str]:
@@ -191,6 +211,9 @@ def validar_estrategia(estrategia: dict, raiz: Path) -> list[str]:
     dias = {e.get("dia") for e in estrategia.get("cronograma", []) if isinstance(e, dict)}
     vistos: set[str] = set()
     for r in riscos:
+        if not isinstance(r, dict):
+            erros.append(f"risco ignorado: esperava um objeto, veio {r!r}")
+            continue
         rid = r.get("id", "?")
         if not re.fullmatch(r"R\d{2}", str(rid)):
             erros.append(f"{rid}: id deve ter o formato R01")
@@ -201,9 +224,12 @@ def validar_estrategia(estrategia: dict, raiz: Path) -> list[str]:
             if not str(r.get(campo, "")).strip():
                 erros.append(f"{rid}: campo '{campo}' vazio")
         for campo in ("probabilidade", "impacto"):
-            if r.get(campo) not in (1, 2, 3):
+            if not nota_valida(r.get(campo)):
                 erros.append(f"{rid}: '{campo}' deve ser 1, 2 ou 3")
         testes = r.get("testes", [])
+        if not isinstance(testes, list) or not all(isinstance(t, str) for t in testes):
+            erros.append(f"{rid}: 'testes' deve ser uma lista de textos")
+            testes = []
         if not testes and not r.get("lacuna"):
             erros.append(f"{rid}: sem teste e sem lacuna declarada")
         for t in testes:
@@ -223,6 +249,9 @@ def validar_estrategia(estrategia: dict, raiz: Path) -> list[str]:
 
     ids_criterios: set[str] = set()
     for c in estrategia.get("criterios", []):
+        if not isinstance(c, dict):
+            erros.append(f"critério ignorado: esperava um objeto, veio {c!r}")
+            continue
         cid = c.get("id", "?")
         if cid in ids_criterios:
             erros.append(f"{cid}: id de critério repetido")

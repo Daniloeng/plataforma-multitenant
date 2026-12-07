@@ -55,6 +55,7 @@ describe('testeRastreado', () => {
       'CI: Pedidos pelo gateway',
     );
     expect(testeRastreado('.github/workflows/ci.yml').rotulo).toBe('CI: ci');
+    expect(testeRastreado('.github/workflows/ci.yml#Passo #2').rotulo).toBe('CI: Passo #2');
   });
 });
 

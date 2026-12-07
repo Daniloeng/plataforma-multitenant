@@ -69,12 +69,12 @@ export function DefinitionOfDone({ secoes }: { secoes: readonly SecaoDoD[] }) {
         <p className="muted">Definition of Done não encontrada.</p>
       ) : (
         <div className="dod">
-          {secoes.map((s) => (
-            <div key={s.titulo} className="card dod__secao">
+          {secoes.map((s, n) => (
+            <div key={`${n}-${s.titulo}`} className="card dod__secao">
               <h3>{s.titulo}</h3>
               <ul className="dod__itens" aria-label={s.titulo}>
-                {s.itens.map((i) => (
-                  <li key={i.texto}>
+                {s.itens.map((i, n) => (
+                  <li key={`${n}-${i.texto}`}>
                     <span aria-hidden="true">☐</span> <span>{i.texto}</span>
                     {i.automatico ? (
                       <span className="pill pill--publica" title="Conferido pelo CI">
@@ -104,11 +104,11 @@ export function CronogramaQa({
     <section className="section" aria-labelledby="cronograma-title">
       <h2 id="cronograma-title">Plano de testes (Dias 12 a 22)</h2>
       <ol className="card cronograma" aria-label="Cronograma de QA">
-        {etapas.map((e) => {
+        {etapas.map((e, n) => {
           const estado = e.dia < diaAtual ? 'feito' : e.dia === diaAtual ? 'atual' : 'futuro';
           return (
             <li
-              key={e.dia}
+              key={`${n}-${e.dia}`}
               className={`cronograma__dia cronograma__dia--${estado}`}
               aria-current={estado === 'atual' ? 'step' : undefined}
             >

@@ -2,8 +2,8 @@
   "descricao": "Gerado por scripts/qualidade/qualidade.py; não edite à mão.",
   "total": 841,
   "niveis": {
-    "unitario": 447,
-    "componente": 279,
+    "unitario": 487,
+    "componente": 239,
     "integracao": 65,
     "contrato": 35,
     "e2e": 15
@@ -11,8 +11,8 @@
   "modulos": [
     {
       "modulo": "frontend",
-      "unitario": 323,
-      "componente": 250,
+      "unitario": 363,
+      "componente": 210,
       "integracao": 0,
       "contrato": 0
     },
@@ -278,6 +278,34 @@
         "testes": 13
       },
       {
+        "arquivo": "frontend/src/hooks/useCarrinho.test.ts",
+        "testes": 7
+      },
+      {
+        "arquivo": "frontend/src/hooks/useEnviarPedido.test.ts",
+        "testes": 4
+      },
+      {
+        "arquivo": "frontend/src/hooks/useHashRoute.test.ts",
+        "testes": 5
+      },
+      {
+        "arquivo": "frontend/src/hooks/usePedidoAoVivo.test.ts",
+        "testes": 13
+      },
+      {
+        "arquivo": "frontend/src/hooks/usePlatformStatus.test.ts",
+        "testes": 5
+      },
+      {
+        "arquivo": "frontend/src/hooks/useProdutos.test.ts",
+        "testes": 3
+      },
+      {
+        "arquivo": "frontend/src/hooks/useTenants.test.ts",
+        "testes": 3
+      },
+      {
         "arquivo": "frontend/src/mocks/catalogo.test.ts",
         "testes": 19
       },
@@ -390,34 +418,6 @@
       {
         "arquivo": "frontend/src/components/pedidos/LinhaDoTempo.test.tsx",
         "testes": 4
-      },
-      {
-        "arquivo": "frontend/src/hooks/useCarrinho.test.ts",
-        "testes": 7
-      },
-      {
-        "arquivo": "frontend/src/hooks/useEnviarPedido.test.ts",
-        "testes": 4
-      },
-      {
-        "arquivo": "frontend/src/hooks/useHashRoute.test.ts",
-        "testes": 5
-      },
-      {
-        "arquivo": "frontend/src/hooks/usePedidoAoVivo.test.ts",
-        "testes": 13
-      },
-      {
-        "arquivo": "frontend/src/hooks/usePlatformStatus.test.ts",
-        "testes": 5
-      },
-      {
-        "arquivo": "frontend/src/hooks/useProdutos.test.ts",
-        "testes": 3
-      },
-      {
-        "arquivo": "frontend/src/hooks/useTenants.test.ts",
-        "testes": 3
       },
       {
         "arquivo": "frontend/src/pages/ArchitecturePage.test.tsx",

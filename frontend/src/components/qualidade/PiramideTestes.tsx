@@ -105,8 +105,8 @@ export function PiramideTestes({ inventario }: { inventario?: Inventario | null 
                 Job <code>{j.job}</code>
               </h3>
               <ul>
-                {j.passos.map((p) => (
-                  <li key={p}>{p}</li>
+                {j.passos.map((p, n) => (
+                  <li key={`${n}-${p}`}>{p}</li>
                 ))}
               </ul>
             </div>

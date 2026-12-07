@@ -2,6 +2,7 @@ import { useState } from 'react';
 import {
   NOME_NIVEL,
   matrizDeRiscos,
+  prioridadeDe,
   type Prioridade,
   type Risco,
 } from '../../qualidade/estrategia';
@@ -40,8 +41,7 @@ export function MatrizRiscos({ riscos }: { riscos: readonly Risco[] }) {
               </th>
               {[1, 2, 3].map((prob) => {
                 const doCelula = matriz.get(`${prob}-${impacto}`) ?? [];
-                const pontos = prob * impacto;
-                const prioridade = pontos >= 6 ? 'alta' : pontos >= 3 ? 'media' : 'baixa';
+                const prioridade = prioridadeDe(prob * impacto);
                 return (
                   <td
                     key={prob}
@@ -110,8 +110,8 @@ function CartaoRisco({ risco }: { risco: Risco }) {
             {risco.testes.length} {risco.testes.length === 1 ? 'teste' : 'testes'} que mitigam
           </summary>
           <ul>
-            {risco.testes.map((t) => (
-              <li key={t.ref}>
+            {risco.testes.map((t, i) => (
+              <li key={`${i}-${t.ref}`}>
                 <a href={t.url} target="_blank" rel="noreferrer">
                   <code>{t.rotulo}</code>
                 </a>

@@ -78,11 +78,15 @@ class ClassificacaoTest(unittest.TestCase):
         self.assertEqual(3, q.contar_java(fonte))
 
     def test_conta_it_test_e_each_no_frontend(self):
-        fonte = "describe('x', () => {\n  it('a', f);\n  test('b', f);\n  it.each([1, 2])('c', f);\n});"
-        self.assertEqual(3, q.contar_ts(fonte))
+        fonte = (
+            "describe('x', () => {\n  it('a', f);\n  test('b', f);\n  it.each([1, 2])('c', f);\n"
+            "  it.skip('d', f);\n  test.only('e', f);\n  const items = 1;\n});"
+        )
+        self.assertEqual(5, q.contar_ts(fonte))
         multilinha = "it.each([\n  ['a', 1],\n  ['b', 2],\n])('%s', f);\nexpect(x).toBe(1);"
         self.assertEqual(1, q.contar_ts(multilinha))
         self.assertEqual("componente", q.classificar_ts("render(<A />)"))
+        self.assertEqual("unitario", q.classificar_ts("renderHook(() => useX())"))
         self.assertEqual("unitario", q.classificar_ts("expect(soma(1, 2)).toBe(3)"))
 
 
@@ -119,7 +123,7 @@ class ValidacaoTest(unittest.TestCase):
     def setUp(self):
         self.dir = tempfile.TemporaryDirectory()
         self.raiz = Path(self.dir.name)
-        criar(self.raiz, "x/ATest.java", "void fazAlgo() {}")
+        criar(self.raiz, "x/ATest.java", "@Test\nvoid fazAlgo() {}")
 
     def tearDown(self):
         self.dir.cleanup()
@@ -137,14 +141,49 @@ class ValidacaoTest(unittest.TestCase):
             erros,
         )
 
-    def test_referencia_precisa_ser_metodo_ou_passo_de_verdade(self):
-        java = "// fazAlgo é chamado\nvoid fazAlgoMaior() {}\n@Test void fazOutro () {}"
+    def test_referencia_java_precisa_ser_metodo_de_teste(self):
+        java = (
+            "// fazAlgo é chamado\nvoid fazAlgoMaior() {}\nvoid ajudante() {}\n"
+            "@Test void fazOutro () {}\n"
+            "@ParameterizedTest\n@ValueSource(strings = {\"a\"})\nvoid comParametro(String s) {}\n"
+            "@TestFactory\nStream<DynamicTest> fabrica() {}"
+        )
         self.assertFalse(q.referencia_existe("A.java", java, "fazAlgo"))
-        self.assertTrue(q.referencia_existe("A.java", java, "fazOutro"))
-        ci = "      - name: Saga de pagamento (aprova)\n        run: echo Saga"
+        self.assertFalse(q.referencia_existe("A.java", java, "ajudante"))
+        for metodo in ("fazOutro", "comParametro", "fabrica"):
+            self.assertTrue(q.referencia_existe("A.java", java, metodo), metodo)
+
+    def test_referencia_do_ci_e_o_nome_inteiro_do_passo(self):
+        ci = (
+            "  job:\n    name: Pedidos\n    steps:\n"
+            "      - name: Saga de pagamento (aprova)\n        run: echo Saga\n"
+            "      - if: failure()\n        name: Logs\n"
+            "      - uses: x\n        with:\n          name: Pedidos"
+        )
         self.assertTrue(q.referencia_existe("ci.yml", ci, "Saga de pagamento"))
-        self.assertFalse(q.referencia_existe("ci.yml", ci, "aprova"))
-        self.assertTrue(q.referencia_existe("a.test.ts", "it('mostra o total')", "mostra o total"))
+        self.assertTrue(q.referencia_existe("ci.yml", ci, "Saga de pagamento (aprova)"))
+        self.assertTrue(q.referencia_existe("ci.yml", ci, "Logs"))
+        self.assertFalse(q.referencia_existe("ci.yml", ci, "Saga"))
+        self.assertFalse(q.referencia_existe("ci.yml", ci, "Pedidos"))
+
+    def test_referencia_do_frontend_e_o_titulo_do_teste(self):
+        ts = "// mostra o total\nit('mostra o total geral', f);\ntest.skip(\"lista\", f);"
+        self.assertFalse(q.referencia_existe("a.test.ts", ts, "mostra o total"))
+        self.assertTrue(q.referencia_existe("a.test.ts", ts, "mostra o total geral"))
+        self.assertTrue(q.referencia_existe("a.test.ts", ts, "lista"))
+
+    def test_entradas_malformadas_viram_erro_e_nao_excecao(self):
+        erros = self.erros(["texto", risco(testes="x/ATest.java", probabilidade=True)], ["c"])
+        self.assertEqual(
+            [
+                "risco ignorado: esperava um objeto, veio 'texto'",
+                "R01: 'probabilidade' deve ser 1, 2 ou 3",
+                "R01: 'testes' deve ser uma lista de textos",
+                "R01: sem teste e sem lacuna declarada",
+                "critério ignorado: esperava um objeto, veio 'c'",
+            ],
+            erros,
+        )
 
     def test_dia_da_lacuna_precisa_estar_no_cronograma(self):
         estrategia = {
@@ -195,7 +234,7 @@ class MainTest(unittest.TestCase):
     def test_grava_e_depois_o_check_passa_e_falha_quando_muda(self):
         with tempfile.TemporaryDirectory() as d:
             raiz = Path(d)
-            criar(raiz, "x/ATest.java", "void fazAlgo() {}")
+            criar(raiz, "x/ATest.java", "@Test void fazAlgo() {}")
             criar(raiz, "docs/qualidade/estrategia.json", json.dumps({"riscos": [risco()]}))
             self.assertEqual(0, q.main(["--raiz", d]))
             self.assertEqual(0, q.main(["--raiz", d, "--check"]))
